@@ -18,10 +18,10 @@ export default async function handler(req, res) {
         return res.status(400).json({ error: 'Text requests require Privacy Shield review and approval.' });
       }
       const patterns = [
-        /\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}\\b/i,
-        /\\b\\d{3}[- ]\\d{2}[- ]\\d{4}\\b/,
-        /(?:\\+?1[\\s.-]?)?(?:\\(\\d{3}\\)|\\b\\d{3}\\b)[\\s.-]?\\d{3}[\\s.-]?\\d{4}\\b/,
-        /\\b(?:\\d[ -]?){13,19}\\b/
+        /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i,
+        /\b\d{3}[- ]\d{2}[- ]\d{4}\b/,
+        /(?:\+?1[\s.-]?)?(?:\(\d{3}\)|\b\d{3}\b)[\s.-]?\d{3}[\s.-]?\d{4}\b/,
+        /\b(?:\d[ -]?){13,19}\b/
       ];
       if (patterns.some(function (pattern) { return pattern.test(prompt); })) {
         return res.status(400).json({ error: 'Potential personal identifiers remain. Review and redact the text before retrying.' });
