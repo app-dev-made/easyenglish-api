@@ -8,32 +8,33 @@ export default async function handler(req, res) {
 
   try {
     const { prompt, imageData, mimeType, privacyShieldApproved } = req.body || {};
-    const apiKey = process.env.GEMINI_API_KEY;
-    if (!apiKey) return res.status(500).json({ error: 'AI service is not configured.' });
 
-    // Text analysis is only accepted from the reviewed Privacy Shield flow.
-    // Image analysis remains a separate, explicitly unprotected route for now.
+    // Images are blocked until OCR + redaction of the actual image bytes exists.
+    if (imageData) {
+      return res.status(403).json({ error: 'Image analysis is disabled until image redaction is supported.' });
+    }
+
+    if (privacyShieldApproved !== true || typeof prompt !== 'string' || !prompt.trim()) {
+      return res.status(400).json({ error: 'Text requests require Privacy Shield review and approval.' });
+    }
+
+    // Defense-in-depth pattern checks. These catch common formats, not every identifier.
     const patterns = [
-      /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i,
-      /\b\d{3}[- ]\d{2}[- ]\d{4}\b/,
-      /(?:\+?1[\s.-]?)?(?:\(\d{3}\)|\b\d{3}\b)[\s.-]?\d{3}[\s.-]?\d{4}\b/,
-      /\b(?:\d[ -]?){13,19}\b/
+      /\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}\\b/i,
+      /\\b\\d{3}[- ]\\d{2}[- ]\\d{4}\\b/,
+      /(?:\\+?1[\\s.-]?)?(?:\\(\\d{3}\\)|\\b\\d{3}\\b)[\\s.-]?\\d{3}[\\s.-]?\\d{4}\\b/,
+      /\\b(?:\\d[ -]?){13,19}\\b/,
+      /\\b(?:DOB|Date of Birth|Birth Date)\\s*[:#-]\\s*(?:\\d{1,2}[/-]\\d{1,2}[/-]\\d{2,4}|[A-Z][a-z]+\\s+\\d{1,2},?\\s+\\d{4})/i,
+      /\\b(?:account number|account no\\.?|routing number|member ID)\\s*[:#-]?\\s*[A-Z0-9][A-Z0-9 -]{5,19}\\b/i,
+      /\\b\\d{1,6}\\s+(?:[A-Z0-9][\\w.'-]*\\s+){0,5}(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Drive|Dr|Lane|Ln)\\b/i,
+      /\\b(?:my name is|I am|I'm|name:)\\s+[A-Z][a-z]+(?:\\s+[A-Z][a-z]+){1,2}/i
     ];
-    if (typeof prompt === 'string' && patterns.some(function (pattern) { return pattern.test(prompt); })) {
+    if (patterns.some(pattern => pattern.test(prompt))) {
       return res.status(400).json({ error: 'Potential personal identifiers remain in the request text. Review and redact them before retrying.' });
     }
 
-    if (!imageData) {
-      if (privacyShieldApproved !== true || typeof prompt !== 'string' || !prompt.trim()) {
-        return res.status(400).json({ error: 'Text requests require Privacy Shield review and approval.' });
-      }
-    } else if (typeof imageData !== 'string' || typeof mimeType !== 'string' || !mimeType.startsWith('image/')) {
-      return res.status(400).json({ error: 'Invalid image payload.' });
-    }
-
-    const parts = [];
-    if (prompt) parts.push({ text: prompt });
-    if (imageData) parts.push({ inlineData: { mimeType, data: imageData } });
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey) return res.status(500).json({ error: 'AI service is not configured.' });
 
     const response = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
@@ -41,7 +42,7 @@ export default async function handler(req, res) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          contents: [{ parts }],
+          contents: [{ parts: [{ text: prompt }] }],
           generationConfig: { responseMimeType: 'application/json', temperature: 0.4 }
         })
       }
