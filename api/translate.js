@@ -20,14 +20,14 @@ export default async function handler(req, res) {
 
     // Defense-in-depth pattern checks. These catch common formats, not every identifier.
     const patterns = [
-      /\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}\\b/i,
-      /\\b\\d{3}[- ]\\d{2}[- ]\\d{4}\\b/,
-      /(?:\\+?1[\\s.-]?)?(?:\\(\\d{3}\\)|\\b\\d{3}\\b)[\\s.-]?\\d{3}[\\s.-]?\\d{4}\\b/,
-      /\\b(?:\\d[ -]?){13,19}\\b/,
-      /\\b(?:DOB|Date of Birth|Birth Date)\\s*[:#-]\\s*(?:\\d{1,2}[/-]\\d{1,2}[/-]\\d{2,4}|[A-Z][a-z]+\\s+\\d{1,2},?\\s+\\d{4})/i,
-      /\\b(?:account number|account no\\.?|routing number|member ID)\\s*[:#-]?\\s*[A-Z0-9][A-Z0-9 -]{5,19}\\b/i,
-      /\\b\\d{1,6}\\s+(?:[A-Z0-9][\\w.'-]*\\s+){0,5}(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Drive|Dr|Lane|Ln)\\b/i,
-      /\\b(?:my name is|I am|I'm|name:)\\s+[A-Z][a-z]+(?:\\s+[A-Z][a-z]+){1,2}/i
+      /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i,
+      /\b\d{3}[- ]\d{2}[- ]\d{4}\b/,
+      /(?:\+?1[\s.-]?)?(?:\(\d{3}\)|\b\d{3}\b)[\s.-]?\d{3}[\s.-]?\d{4}\b/,
+      /\b(?:\d[ -]?){13,19}\b/,
+      /\b(?:DOB|Date of Birth|Birth Date)\s*[:#-]\s*(?:\d{1,2}[/-]\d{1,2}[/-]\d{2,4}|[A-Z][a-z]+\s+\d{1,2},?\s+\d{4})/i,
+      /\b(?:account number|account no\.?|routing number|member ID)\s*[:#-]?\s*[A-Z0-9][A-Z0-9 -]{5,19}\b/i,
+      /\b\d{1,6}\s+(?:[A-Z0-9][\w.'-]*\s+){0,5}(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Drive|Dr|Lane|Ln)\b/i,
+      /\b(?:my name is|I am|I'm|name:)\s+[A-Z][a-z]+(?:\s+[A-Z][a-z]+){1,2}/i
     ];
     if (patterns.some(pattern => pattern.test(prompt))) {
       return res.status(400).json({ error: 'Potential personal identifiers remain in the request text. Review and redact them before retrying.' });
