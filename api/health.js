@@ -10,6 +10,7 @@ export default function handler(req, res) {
     ok: true,
     service: 'easyenglish-api',
     environment: 'preview',
-    privacyShield: true
+    privacyShield: true,
+    geminiConfigured: Boolean(process.env.GEMINI_API_KEY)
   });
 }
