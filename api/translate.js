@@ -264,7 +264,14 @@ export default async function handler(req, res) {
   "Please enter at least 5 words.",
   "{count} possible personal-information item(s) found so far. Review them before sending.",
   "Looks good so far: no common identifier patterns found. This is not a guarantee—review the text carefully.",
-  "{count} words"
+  "{count} words",
+  "PRIVACY SHIELD",
+  "Go back",
+  "Check",
+  "Anything you scan or paste is sent to Google AI to be explained. Do not include Social Security numbers, passwords, or bank, medical, or immigration details.",
+  "Text submitted for translation is processed by Google Gemini.",
+  "On our free version, this data may be used by the provider to improve AI services.",
+  "No logs yet."
 ]);
       if (body.strings.some(s => !allowedUiStrings.has(s))) {
         return res.status(400).json({ error: 'Only built-in EasyEnglish interface strings can be translated through this endpoint.' });
