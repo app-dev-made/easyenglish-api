@@ -16,7 +16,7 @@ export default async function handler(req, res) {
 
     let safePrompt = prompt;
     if (body.savedResultTranslation === true) {
-      const allowedLanguages = ['Spanish', 'Chinese', 'Simplified Chinese', 'Hindi', 'Telugu', 'Korean', 'Japanese'];
+      const allowedLanguages = ['English', 'Spanish', 'Chinese', 'Simplified Chinese', 'Hindi', 'Telugu', 'Korean', 'Japanese'];
       if (body.privacyShieldApproved !== true || !allowedLanguages.includes(body.language) ||
           !Array.isArray(body.strings) || body.strings.length < 1 || body.strings.length > 100 ||
           body.strings.some(s => typeof s !== 'string' || !s.trim() || s.length > 3000)) {
