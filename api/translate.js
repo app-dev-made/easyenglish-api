@@ -35,7 +35,7 @@ export default async function handler(req, res) {
       }
       safePrompt = `Translate these saved analysis fields into simple, natural ${body.language}. Return ONLY a raw JSON array of exactly ${body.strings.length} strings in the same order. Preserve all numbers, placeholders such as [NAME_1], and meaning. Do not add explanations or markdown.\n\n${stringsText}`;
     } else if (body.uiTranslation === true) {
-      const allowedLanguages = ['Spanish', 'Chinese', 'Hindi', 'Telugu', 'Korean', 'Japanese'];
+      const allowedLanguages = ['Spanish', 'Chinese', 'Simplified Chinese', 'Hindi', 'Telugu', 'Korean', 'Japanese'];
       if (!allowedLanguages.includes(body.language) || !Array.isArray(body.strings) ||
           body.strings.length < 1 || body.strings.length > 40 ||
           body.strings.some(s => typeof s !== 'string' || s.length > 500)) {
