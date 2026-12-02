@@ -15,7 +15,26 @@ export default async function handler(req, res) {
     }
 
     let safePrompt = prompt;
-    if (body.uiTranslation === true) {
+    if (body.savedResultTranslation === true) {
+      const allowedLanguages = ['Spanish', 'Simplified Chinese', 'Hindi', 'Telugu', 'Korean', 'Japanese'];
+      if (body.privacyShieldApproved !== true || !allowedLanguages.includes(body.language) ||
+          !Array.isArray(body.strings) || body.strings.length < 1 || body.strings.length > 100 ||
+          body.strings.some(s => typeof s !== 'string' || !s.trim() || s.length > 3000)) {
+        return res.status(400).json({ error: 'Invalid or unapproved saved-result translation request.' });
+      }
+      const stringsText = JSON.stringify(body.strings);
+      const piiPatterns = [
+        /\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}\\b/i,
+        /\\b\\d{3}[- ]\\d{2}[- ]\\d{4}\\b/,
+        /(?:\\+?1[\\s.-]?)?(?:\\(\\d{3}\\)|\\b\\d{3}\\b)[\\s.-]?\\d{3}[\\s.-]?\\d{4}\\b/,
+        /\\b(?:\\d[ -]?){13,19}\\b/,
+        /\\b(?:DOB|Date of Birth|Birth Date)\\s*[:#-]\\s*(?:\\d{1,2}[/-]\\d{1,2}[/-]\\d{2,4}|[A-Z][a-z]+\\s+\\d{1,2},?\\s+\\d{4})/i
+      ];
+      if (piiPatterns.some(pattern => pattern.test(stringsText))) {
+        return res.status(400).json({ error: 'Potential personal information remains in this saved result. It was not sent for translation.' });
+      }
+      safePrompt = `Translate these saved analysis fields into simple, natural ${body.language}. Return ONLY a raw JSON array of exactly ${body.strings.length} strings in the same order. Preserve all numbers, placeholders such as [NAME_1], and meaning. Do not add explanations or markdown.\\n\\n${stringsText}`;
+    } else if (body.uiTranslation === true) {
       const allowedLanguages = ['Spanish', 'Chinese', 'Hindi', 'Telugu', 'Korean', 'Japanese'];
       if (!allowedLanguages.includes(body.language) || !Array.isArray(body.strings) ||
           body.strings.length < 1 || body.strings.length > 40 ||
