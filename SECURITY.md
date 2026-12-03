@@ -11,7 +11,7 @@ The API includes an optional shared rate limiter backed by Upstash Redis REST. I
    - `RATE_LIMIT_HASH_SECRET`: a separate long, random secret used to hash client IP addresses before they become Redis keys.
    - `REQUIRE_RATE_LIMIT`: `true`.
 3. Redeploy the `privacy-shield-dev` preview.
-4. Verify normal requests work and that repeated requests from the same network receive HTTP 429 after 30 requests in a rolling 60-second counter window.
+4. Verify normal requests work and that repeated requests from the same network receive HTTP 429 after 30 requests in a fixed 60-second counter window.
 
 When `REQUIRE_RATE_LIMIT=true`, the API fails closed with HTTP 503 if Redis is missing or unavailable. Do not set this flag before the other three variables are present and the preview is ready to redeploy.
 
