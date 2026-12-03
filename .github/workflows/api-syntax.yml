@@ -1,0 +1,22 @@
+name: API syntax checks
+
+on:
+  push:
+    branches:
+      - privacy-shield-dev
+  pull_request:
+    branches:
+      - privacy-shield-dev
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check serverless API modules
+        run: |
+          node --input-type=module --check < api/translate.js
+          node --input-type=module --check < api/health.js
