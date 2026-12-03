@@ -8,10 +8,10 @@ async function enforceSharedRateLimit(req, res) {
   const redisToken = process.env.UPSTASH_REDIS_REST_TOKEN;
   const required = process.env.REQUIRE_RATE_LIMIT === 'true';
 
-  if (!redisUrl || !redisToken) {
+  if (!redisUrl || !redisToken || (required && !process.env.RATE_LIMIT_HASH_SECRET)) {
     if (required) {
       res.setHeader('Retry-After', '60');
-      res.status(503).json({ error: 'The API protection service is not configured yet. Please try again later.' });
+      res.status(503).json({ error: 'The API protection service is not fully configured yet. Please try again later.' });
       return false;
     }
     return true; // Preview remains usable until the shared limiter is configured and made mandatory.
