@@ -1,3 +1,75 @@
+import { createHash } from 'node:crypto';
+
+const RATE_LIMIT_MAX = 30;
+const RATE_LIMIT_WINDOW_SECONDS = 60;
+
+async function enforceSharedRateLimit(req, res) {
+  const redisUrl = process.env.UPSTASH_REDIS_REST_URL;
+  const redisToken = process.env.UPSTASH_REDIS_REST_TOKEN;
+  const required = process.env.REQUIRE_RATE_LIMIT === 'true';
+
+  if (!redisUrl || !redisToken) {
+    if (required) {
+      res.setHeader('Retry-After', '60');
+      res.status(503).json({ error: 'The API protection service is not configured yet. Please try again later.' });
+      return false;
+    }
+    return true; // Preview remains usable until the shared limiter is configured and made mandatory.
+  }
+
+  const directIp = req.headers['x-real-ip'];
+  const forwarded = req.headers['x-forwarded-for'];
+  const ip = (typeof directIp === 'string' && directIp.trim()) ||
+    (typeof forwarded === 'string' && forwarded.split(',').pop().trim()) || '';
+  if (!ip) {
+    if (required) {
+      res.status(503).json({ error: 'The request could not be safely rate-limited.' });
+      return false;
+    }
+    return true;
+  }
+
+  const secret = process.env.RATE_LIMIT_HASH_SECRET || redisToken;
+  const clientKey = createHash('sha256').update(secret + ':' + ip).digest('hex');
+  const key = 'easyenglish:translate:minute:' + clientKey;
+  const endpoint = redisUrl.replace(/\\/+$/, '') + '/pipeline';
+
+  try {
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        Authorization: 'Bearer ' + redisToken,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify([
+        ['INCR', key],
+        ['EXPIRE', key, RATE_LIMIT_WINDOW_SECONDS, 'NX']
+      ]),
+      signal: AbortSignal.timeout(2500)
+    });
+    if (!response.ok) throw new Error('Rate-limit store returned HTTP ' + response.status);
+    const results = await response.json();
+    const count = Number(results?.[0]?.result);
+    if (!Number.isFinite(count)) throw new Error('Rate-limit store returned an invalid counter');
+
+    if (count > RATE_LIMIT_MAX) {
+      res.setHeader('Retry-After', String(RATE_LIMIT_WINDOW_SECONDS));
+      res.setHeader('Cache-Control', 'no-store');
+      res.status(429).json({ error: 'Too many requests. Please wait a minute and try again.' });
+      return false;
+    }
+    return true;
+  } catch (error) {
+    if (required) {
+      res.setHeader('Retry-After', '30');
+      res.status(503).json({ error: 'The API protection service is temporarily unavailable. Please try again shortly.' });
+      return false;
+    }
+    console.error('[EasyEnglish] Shared rate limiter unavailable:', error.message);
+    return true;
+  }
+}
+
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
@@ -9,6 +81,7 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
   try {
+    if (!(await enforceSharedRateLimit(req, res))) return;
     const body = req.body || {};
     if (!body || typeof body !== 'object' || Array.isArray(body)) {
       return res.status(400).json({ error: 'Invalid request body.' });
