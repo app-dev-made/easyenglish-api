@@ -247,7 +247,7 @@ export default async function handler(req, res) {
   "No",
   "Could not read aloud",
   "Could not export logs",
-  "All your data has been completely deleted.",
+  "EasyEnglish data stored on this device has been cleared.",
   "App updated! Refresh for the latest version.",
   "EasyEnglish installed!",
   "Installing…",
