@@ -49,6 +49,9 @@ async function enforceSharedRateLimit(req, res) {
     });
     if (!response.ok) throw new Error('Rate-limit store returned HTTP ' + response.status);
     const results = await response.json();
+    if (results?.[0]?.error || results?.[1]?.error) {
+      throw new Error('Rate-limit store rejected a counter or expiry command');
+    }
     const count = Number(results?.[0]?.result);
     if (!Number.isFinite(count)) throw new Error('Rate-limit store returned an invalid counter');
 
