@@ -32,7 +32,7 @@ async function enforceSharedRateLimit(req, res) {
   const secret = process.env.RATE_LIMIT_HASH_SECRET || redisToken;
   const clientKey = createHash('sha256').update(secret + ':' + ip).digest('hex');
   const key = 'easyenglish:translate:minute:' + clientKey;
-  const endpoint = redisUrl.replace(/\\/+$/, '') + '/pipeline';
+  const endpoint = redisUrl.replace(/\/+$/, '') + '/pipeline';
 
   try {
     const response = await fetch(endpoint, {
