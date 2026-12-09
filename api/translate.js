@@ -375,7 +375,8 @@ export default async function handler(req, res) {
       }
       safePrompt = `Translate these app interface strings into simple, natural ${body.language}. Return ONLY a raw JSON array of exactly ${body.strings.length} strings in the same order (no markdown, no code fences). Keep emoji, numbers, and the names EasyEnglish, Gemini and PDF unchanged.\n\n${stringsText}`;
     } else {
-      if (privacyShieldApproved !== true || typeof prompt !== 'string' || !prompt.trim() || prompt.length > 30000) {
+      if (privacyShieldApproved !== true || typeof prompt !== 'string' || !prompt.trim() ||
+          Buffer.byteLength(prompt, 'utf8') > 95000) {
         return res.status(400).json({ error: 'Text requests require Privacy Shield review and approval.' });
       }
       const patterns = [
