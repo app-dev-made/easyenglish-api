@@ -111,7 +111,8 @@ export default async function handler(req, res) {
       const piiPatterns = [
         /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i,
         /\b\d{3}[- ]\d{2}[- ]\d{4}\b/,
-        /(?:\+?1[\s.-]?)?(?:\(\d{3}\)|\b\d{3}\b)[\s.-]?\d{3}[\s.-]?\d{4}\b/,
+        /(?:\+?1[\s.-]?)?(?:\(\d{3}\)|\b\d{3}\b)[\s.-]?\d{3}[\s.-]?\d{4}\b/
+        /\+(?=(?:[\s().-]*\d){7,14}(?:\D|$))\d(?:[\s().-]*\d){7,14}(?!\d)/,
         /\b(?:\d[ -]?){13,19}\b/,
         /\b(?:DOB|Date of Birth|Birth Date)\s*[:#-]\s*(?:\d{1,2}[/-]\d{1,2}[/-]\d{2,4}|[A-Z][a-z]+\s+\d{1,2},?\s+\d{4})/i,
         /\b(?:account number|account no\.?|routing number|member ID)\s*[:#-]?\s*[A-Z0-9][A-Z0-9 -]{5,19}\b/i,
@@ -369,6 +370,7 @@ export default async function handler(req, res) {
         /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i,
         /\b\d{3}[- ]\d{2}[- ]\d{4}\b/,
         /(?:\+?1[\s.-]?)?(?:\(\d{3}\)|\b\d{3}\b)[\s.-]?\d{3}[\s.-]?\d{4}\b/
+        /\+(?=(?:[\s().-]*\d){7,14}(?:\D|$))\d(?:[\s().-]*\d){7,14}(?!\d)/
       ];
       if (piiPatterns.some(pattern => pattern.test(stringsText))) {
         return res.status(400).json({ error: 'Potential personal information is not accepted in interface translation strings.' });
@@ -382,7 +384,8 @@ export default async function handler(req, res) {
       const patterns = [
         /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i,
         /\b\d{3}[- ]\d{2}[- ]\d{4}\b/,
-        /(?:\+?1[\s.-]?)?(?:\(\d{3}\)|\b\d{3}\b)[\s.-]?\d{3}[\s.-]?\d{4}\b/,
+        /(?:\+?1[\s.-]?)?(?:\(\d{3}\)|\b\d{3}\b)[\s.-]?\d{3}[\s.-]?\d{4}\b/
+        /\+(?=(?:[\s().-]*\d){7,14}(?:\D|$))\d(?:[\s().-]*\d){7,14}(?!\d)/,
         /\b(?:\d[ -]?){13,19}\b/,
         /\b(?:DOB|Date of Birth|Birth Date)\s*[:#-]\s*(?:\d{1,2}[/-]\d{1,2}[/-]\d{2,4}|[A-Z][a-z]+\s+\d{1,2},?\s+\d{4})/i,
         /\b(?:account number|account no\.?|routing number|member ID)\s*[:#-]?\s*[A-Z0-9][A-Z0-9 -]{5,19}\b/i,
