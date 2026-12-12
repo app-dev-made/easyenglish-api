@@ -114,10 +114,10 @@ export default async function handler(req, res) {
       const apiKey = process.env.GEMINI_API_KEY;
       if (!apiKey) return res.status(500).json({ error: 'AI service is not configured.' });
       const transcriptionPrompt = [
-        'Transcribe the handwritten text visible in this single cropped line image.',
+        'Transcribe all handwritten text visible in this document image, preserving its reading order and paragraph breaks where possible.',
         'Return only the transcription, with no introduction, explanation, quotation marks, or markdown.',
         'Preserve the writer’s spelling, capitalization, punctuation, numbers, and unusual names exactly as visible.',
-        'Use [unclear] for any character or word you genuinely cannot read. Do not invent missing words or use context to silently guess.',
+        'Use [unclear] for any character or word you genuinely cannot read. Do not invent missing words or use context to silently guess. Ignore printed labels and unrelated graphics unless they are part of the handwritten content.',
         'Do not correct grammar or spelling. If two readings are plausible, write both separated by [or].'
       ].join(' ');
       const response = await fetch(
