@@ -292,7 +292,13 @@ ${documentText}`;
         return res.status(400).json({ error: 'Invalid or unapproved saved-result translation request.' });
       }
       const stringsText = JSON.stringify(body.strings);
-      if (containsPotentialPersonalInformation(stringsText)) {
+      let stringsForPrivacyScan;
+      try {
+        stringsForPrivacyScan = maskConfirmedFalsePositives(stringsText, body.confirmedFalsePositives || []);
+      } catch (_) {
+        return res.status(400).json({ error: 'Invalid false-positive confirmation list.' });
+      }
+      if (containsPotentialPersonalInformation(stringsForPrivacyScan)) {
         return res.status(400).json({ error: 'Potential personal information remains in this saved result. It was not sent for translation.' });
       }
       safePrompt = `Translate these saved analysis fields into simple, natural ${body.language}. Return ONLY a raw JSON array of exactly ${body.strings.length} strings in the same order. Preserve all numbers, placeholders such as [NAME_1], and meaning. Do not add explanations or markdown.\n\n${stringsText}`;
