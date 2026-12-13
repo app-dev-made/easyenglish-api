@@ -11,7 +11,7 @@ function maskConfirmedFalsePositives(value, candidates) {
   }
   for (const candidate of candidates) {
     const phrase = candidate.trim();
-    const escaped = phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\function containsPotentialPersonalInformation(value) {');
+    const escaped = phrase.replace(/[.*+?^$()|[\]{}\\]/g, '\\$&');
     const hasCjk = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(phrase);
     const pattern = hasCjk
       ? new RegExp(escaped, 'giu')
