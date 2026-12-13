@@ -1,0 +1,88 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+
+const source = fs.readFileSync(new URL('../api/translate.js', import.meta.url), 'utf8');
+const moduleUrl = 'data:text/javascript;base64,' + Buffer.from(source).toString('base64');
+const { default: handler } = await import(moduleUrl);
+
+async function invoke(body) {
+  const req = { method: 'POST', headers: {}, body };
+  const res = {
+    statusCode: 200,
+    headers: {},
+    setHeader(name, value) { this.headers[name] = value; },
+    status(code) { this.statusCode = code; return this; },
+    json(value) { this.body = value; return this; },
+    send(value) { this.body = value; return this; },
+    end() { return this; }
+  };
+  await handler(req, res);
+  return res;
+}
+
+const priorApiKey = process.env.GEMINI_API_KEY;
+const priorRateLimit = process.env.REQUIRE_RATE_LIMIT;
+const priorRedisUrl = process.env.UPSTASH_REDIS_REST_URL;
+const priorRedisToken = process.env.UPSTASH_REDIS_REST_TOKEN;
+process.env.GEMINI_API_KEY = '';
+delete process.env.REQUIRE_RATE_LIMIT;
+delete process.env.UPSTASH_REDIS_REST_URL;
+delete process.env.UPSTASH_REDIS_REST_TOKEN;
+
+test('server rejects unredacted names, addresses, identifiers, and birth dates before Gemini', async () => {
+  for (const documentText of [
+    'Patient Name: Jordan Lee. This is a sample lease document.',
+    'Passport number: X12345678. Please review this sample document.',
+    'Date of Birth: 03/14/1999. This sample document has enough text.',
+    'Mailing address: 123 Main Street. This sample document has enough text.'
+  ]) {
+    const response = await invoke({ documentAnalysis: true, privacyShieldApproved: true, language: 'English', documentText });
+    assert.equal(response.statusCode, 400, documentText);
+    assert.match(response.body.error, /personal information/i);
+  }
+});
+
+test('server accepts reviewed placeholder text and reaches the configured-key check', async () => {
+  const response = await invoke({
+    documentAnalysis: true, privacyShieldApproved: true, language: 'English',
+    documentText: '[NAME_1] must pay rent of $2,000 by May 1. The agreement renews annually.'
+  });
+  assert.equal(response.statusCode, 500);
+  assert.match(response.body.error, /not configured/i);
+});
+
+test('server rejects comparison if either reviewed document contains personal information', async () => {
+  const response = await invoke({
+    documentComparison: true, privacyShieldApproved: true, language: 'English',
+    olderDocumentText: 'The monthly rent is $1,900. The agreement lasts one year.',
+    newerDocumentText: 'Account number: 123456789. The monthly rent is $2,000.'
+  });
+  assert.equal(response.statusCode, 400);
+  assert.match(response.body.error, /personal information/i);
+});
+
+test('server accepts two sanitized documents for comparison', async () => {
+  const response = await invoke({
+    documentComparison: true, privacyShieldApproved: true, language: 'English',
+    olderDocumentText: '[NAME_1] pays rent of $1,900 by the first day of each month.',
+    newerDocumentText: '[NAME_1] pays rent of $2,000 by the first day of each month.'
+  });
+  assert.equal(response.statusCode, 500);
+  assert.match(response.body.error, /not configured/i);
+});
+
+test('server rejects follow-up questions containing unredacted email addresses', async () => {
+  const response = await invoke({
+    documentQuestion: true, privacyShieldApproved: true, language: 'English',
+    question: 'Can I email jordan.lee@example.com about this?',
+    documentText: 'The rent is due on May 1 and the lease lasts one year.'
+  });
+  assert.equal(response.statusCode, 400);
+  assert.match(response.body.error, /personal information/i);
+});
+
+process.env.GEMINI_API_KEY = priorApiKey ?? '';
+if (priorRateLimit === undefined) delete process.env.REQUIRE_RATE_LIMIT; else process.env.REQUIRE_RATE_LIMIT = priorRateLimit;
+if (priorRedisUrl === undefined) delete process.env.UPSTASH_REDIS_REST_URL; else process.env.UPSTASH_REDIS_REST_URL = priorRedisUrl;
+if (priorRedisToken === undefined) delete process.env.UPSTASH_REDIS_REST_TOKEN; else process.env.UPSTASH_REDIS_REST_TOKEN = priorRedisToken;
