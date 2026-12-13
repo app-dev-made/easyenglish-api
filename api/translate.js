@@ -35,7 +35,7 @@ function containsPotentialPersonalInformation(value) {
     /\b\d{1,6}\s+(?:[A-Z0-9][\w.'-]*\s+){0,5}(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Drive|Dr|Lane|Ln)\b/i,
     /\b(?:P\.?O\.?\s*Box|Post Office Box)\s*#?\s*\d{1,8}\b/i,
     /\b(?:patient name|full name|member name|employee name|client name|student name|name of patient)\s*[:#-]\s*[\p{L}][\p{L}'’-]*(?:[ \t]+[\p{L}][\p{L}'’-]*){1,3}/iu,
-    /\b(?:my name is|name is|my (?:friend|colleague|coworker|teacher|doctor|manager|parent|brother|sister|son|daughter) is|dear|hi|hello|mr\.?|mrs\.?|ms\.?|dr\.?)\s+[\p{Lu}][\p{L}'’-]*[ \t]+[\p{Lu}][\p{L}'’-]*/u
+    /\b(?:my name is|name is|my (?:friend|colleague|coworker|teacher|doctor|manager|parent|brother|sister|son|daughter) is|dear|hi|hello|mr\.?|mrs\.?|ms\.?|dr\.?)\s+[\p{Lu}][\p{L}'’-]*[ \t]+[\p{Lu}][\p{L}'’-]*/iu
   ];
   return patterns.some(pattern => pattern.test(text));
 }
