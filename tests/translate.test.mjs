@@ -39,6 +39,25 @@ test('server rejects unredacted names, addresses, identifiers, and birth dates b
   }
 });
 
+test('server honors a phrase the user explicitly reviewed as a false positive', async () => {
+  const response = await invoke({
+    documentAnalysis: true, privacyShieldApproved: true, language: 'English',
+    documentText: 'Dear Jordan Lee, your lease renewal date is June 1. Please review the agreement.',
+    confirmedFalsePositives: ['Jordan Lee']
+  });
+  assert.equal(response.statusCode, 500);
+  assert.match(response.body.error, /not configured/i);
+});
+
+test('server still rejects a detected name when the user has not confirmed it as a false positive', async () => {
+  const response = await invoke({
+    documentAnalysis: true, privacyShieldApproved: true, language: 'English',
+    documentText: 'Dear Jordan Lee, your lease renewal date is June 1. Please review the agreement.'
+  });
+  assert.equal(response.statusCode, 400);
+  assert.match(response.body.error, /personal information/i);
+});
+
 test('server accepts reviewed placeholder text and reaches the configured-key check', async () => {
   const response = await invoke({
     documentAnalysis: true, privacyShieldApproved: true, language: 'English',
