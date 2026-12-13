@@ -203,6 +203,7 @@ Return this schema:
   "headline": "short, neutral explanation of what this document is",
   "bottomLine": "plain-language overview of its purpose and practical effect",
   "confidenceScore": 0,
+  "parties": [{"name":"exact party name as written","role":"role explicitly supported by the document","sourceQuote":"exact continuous quotation","pageNumber":1}],
   "keyFindings": [{"title":"concise fact or issue","whatItMeans":"plain-language meaning","category":"purpose|money|deadline|obligation|right|restriction|renewal|cancellation|penalty|unclear|other","certainty":"explicit|interpretation|possible","sourceQuote":"exact continuous quotation","pageNumber":1}],
   "importantNumbers": [{"label":"what the amount, date, duration, or number refers to","value":"exact value as written","context":"what it means, without guessing","sourceQuote":"exact supporting quotation","pageNumber":1}],
   "nextSteps": [{"action":"specific practical action","reason":"why it may matter"}],
@@ -214,6 +215,7 @@ Return this schema:
 
 Rules:
 - Identify the document type and adapt the analysis. For leases focus on rent, deposits, term, notice, renewal, repairs, utilities, fees, and move-out obligations. For employment documents focus on pay, hours, benefits, probation, termination, confidentiality, intellectual property, restrictions, and dispute terms. For insurance focus on coverage, exclusions, deductibles, limits, premiums, claims, renewal, and cancellation. For bills focus on balance, due date, recurring charges, rate changes, late fees, and dispute instructions. For government notices focus on issuing agency, action required, deadline, appeal/review rights, and consequences stated in the notice. For financial correspondence focus on balances, rates, fees, minimums, dates, and account actions.
+- Identify named people and organizations that are explicitly parties to, signatories of, or recipients of this document. Do not list every person or company merely mentioned. State a role only when the document supports it; otherwise use "Role not specified". Every party needs an exact sourceQuote and correct pageNumber. If no party is clearly identifiable, return an empty parties array.
 - Only report amounts, dates, parties, obligations, and conditions present in the text. Do not invent missing terms.
 - Every keyFinding and importantNumber must include an exact continuous sourceQuote. Omit unsupported findings.
 - If the text contains [PAGE n] markers, set pageNumber to the page containing the quote. Otherwise use null.
