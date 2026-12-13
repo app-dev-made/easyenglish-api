@@ -87,6 +87,16 @@ test('server accepts two sanitized documents for comparison', async () => {
   assert.match(response.body.error, /not configured/i);
 });
 
+test('saved-result translation respects explicit false-positive review choices', async () => {
+  const response = await invoke({
+    savedResultTranslation: true, privacyShieldApproved: true, language: 'Spanish',
+    strings: ['Dear Jordan Lee, your lease renewal date is June 1.'],
+    confirmedFalsePositives: ['Jordan Lee']
+  });
+  assert.equal(response.statusCode, 500);
+  assert.match(response.body.error, /not configured/i);
+});
+
 test('server rejects follow-up questions containing unredacted email addresses', async () => {
   const response = await invoke({
     documentQuestion: true, privacyShieldApproved: true, language: 'English',
