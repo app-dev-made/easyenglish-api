@@ -72,6 +72,31 @@ test('server does not reject ordinary document references without a sensitive id
   }
 });
 
+test('the expanded identifier checks also protect comparison, follow-up, and saved-translation requests', async () => {
+  const comparison = await invoke({
+    documentComparison: true, privacyShieldApproved: true, language: 'English',
+    olderDocumentText: 'The rent is $1,900 and the term is one year.',
+    newerDocumentText: 'Medical Record Number: MRN-847291. The rent is $2,000 and the term is one year.'
+  });
+  assert.equal(comparison.statusCode, 400);
+  assert.match(comparison.body.error, /personal information/i);
+
+  const question = await invoke({
+    documentQuestion: true, privacyShieldApproved: true, language: 'English',
+    question: 'What does this notice require me to do?',
+    documentText: 'Patient Account Number: PA12345678. The notice requires a response within 30 days.'
+  });
+  assert.equal(question.statusCode, 400);
+  assert.match(question.body.error, /personal information/i);
+
+  const translation = await invoke({
+    savedResultTranslation: true, privacyShieldApproved: true, language: 'Spanish',
+    strings: ['Policy ID: POL-928374. The policy renews each year.']
+  });
+  assert.equal(translation.statusCode, 400);
+  assert.match(translation.body.error, /personal information/i);
+});
+
 test('server honors a phrase the user explicitly reviewed as a false positive', async () => {
   const response = await invoke({
     documentAnalysis: true, privacyShieldApproved: true, language: 'English',
