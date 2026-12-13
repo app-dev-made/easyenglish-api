@@ -26,6 +26,12 @@ delete process.env.REQUIRE_RATE_LIMIT;
 delete process.env.UPSTASH_REDIS_REST_URL;
 delete process.env.UPSTASH_REDIS_REST_TOKEN;
 
+test('server-side document analysis schema includes evidence-backed parties', () => {
+  assert.match(source, /"parties": \[\{"name":"exact party name as written"/);
+  assert.match(source, /Identify named people and organizations that are explicitly parties/);
+  assert.match(source, /Every party needs an exact sourceQuote and correct pageNumber/);
+});
+
 test('server rejects unredacted names, addresses, identifiers, and birth dates before Gemini', async () => {
   for (const documentText of [
     'Patient Name: Jordan Lee. This is a sample lease document.',
