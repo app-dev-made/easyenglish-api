@@ -21,10 +21,6 @@ async function invoke(body) {
   return res;
 }
 
-const priorApiKey = process.env.GEMINI_API_KEY;
-const priorRateLimit = process.env.REQUIRE_RATE_LIMIT;
-const priorRedisUrl = process.env.UPSTASH_REDIS_REST_URL;
-const priorRedisToken = process.env.UPSTASH_REDIS_REST_TOKEN;
 process.env.GEMINI_API_KEY = '';
 delete process.env.REQUIRE_RATE_LIMIT;
 delete process.env.UPSTASH_REDIS_REST_URL;
@@ -82,7 +78,3 @@ test('server rejects follow-up questions containing unredacted email addresses',
   assert.match(response.body.error, /personal information/i);
 });
 
-process.env.GEMINI_API_KEY = priorApiKey ?? '';
-if (priorRateLimit === undefined) delete process.env.REQUIRE_RATE_LIMIT; else process.env.REQUIRE_RATE_LIMIT = priorRateLimit;
-if (priorRedisUrl === undefined) delete process.env.UPSTASH_REDIS_REST_URL; else process.env.UPSTASH_REDIS_REST_URL = priorRedisUrl;
-if (priorRedisToken === undefined) delete process.env.UPSTASH_REDIS_REST_TOKEN; else process.env.UPSTASH_REDIS_REST_TOKEN = priorRedisToken;
