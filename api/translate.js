@@ -156,6 +156,7 @@ export default async function handler(req, res) {
         /\b(?:\d[ -]?){13,19}\b/,
         /\b(?:DOB|Date of Birth|Birth Date)\s*[:#-]\s*(?:\d{1,2}[/-]\d{1,2}[/-]\d{2,4}|[A-Z][a-z]+\s+\d{1,2},?\s+\d{4})/i,
         /\b(?:account number|account no\.?|routing number|member ID)\s*[:#-]?\s*[A-Z0-9][A-Z0-9 -]{5,19}\b/i,
+        /\b(?:passport(?: number)?|passport no\.?|driver'?s license(?: number| no\.?)?|state ID(?: number| no\.?)?|national ID(?: number| no\.?)?|government ID(?: number| no\.?)?|employee ID|customer ID|policy number|claim number)\s*[:#-]?\s*[A-Z0-9][A-Z0-9-]{4,19}\b/i,
         /\b\d{1,6}\s+(?:[A-Z0-9][\w.'-]*\s+){0,5}(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Drive|Dr|Lane|Ln)\b/i,
         /\b(?:my name is|I am|I'm|name:)\s+[A-Z][a-z]+(?:\s+[A-Z][a-z]+){1,2}/i
       ];
