@@ -45,6 +45,33 @@ test('server rejects unredacted names, addresses, identifiers, and birth dates b
   }
 });
 
+test('server rejects additional sensitive healthcare, insurance, tax, and banking identifiers before Gemini', async () => {
+  for (const documentText of [
+    'Medical Record Number: MRN-847291. This sample document has enough text.',
+    'Patient Account Number: PA12345678. This sample document has enough text.',
+    'Policy ID: POL-928374. This sample document has enough text.',
+    'Claim ID: CLM-123456. This sample document has enough text.',
+    'Tax ID: 12-3456789. This sample document has enough text.',
+    'IBAN: GB82 WEST 1234 5698 7654 32. This sample document has enough text.',
+    'Date of Birth: 1998-04-23. This sample document has enough text.'
+  ]) {
+    const response = await invoke({ documentAnalysis: true, privacyShieldApproved: true, language: 'English', documentText });
+    assert.equal(response.statusCode, 400, documentText);
+    assert.match(response.body.error, /personal information/i);
+  }
+});
+
+test('server does not reject ordinary document references without a sensitive identifier label', async () => {
+  for (const documentText of [
+    'This is case number 42 in the sample policy review. The document has enough ordinary text.',
+    'The policy was updated in April 2026 and applies to all eligible customers.'
+  ]) {
+    const response = await invoke({ documentAnalysis: true, privacyShieldApproved: true, language: 'English', documentText });
+    assert.equal(response.statusCode, 500, documentText);
+    assert.match(response.body.error, /not configured/i);
+  }
+});
+
 test('server honors a phrase the user explicitly reviewed as a false positive', async () => {
   const response = await invoke({
     documentAnalysis: true, privacyShieldApproved: true, language: 'English',
