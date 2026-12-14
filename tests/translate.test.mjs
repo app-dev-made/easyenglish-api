@@ -165,3 +165,101 @@ test('server rejects follow-up questions containing unredacted email addresses',
   assert.match(response.body.error, /personal information/i);
 });
 
+
+
+async function invokeWithGemini(body) {
+  const previousKey = process.env.GEMINI_API_KEY;
+  const previousFetch = globalThis.fetch;
+  let sentPayload = null;
+  process.env.GEMINI_API_KEY = 'test-gemini-key';
+  globalThis.fetch = async (url, options = {}) => {
+    assert.match(String(url), /generativelanguage\\.googleapis\\.com/);
+    sentPayload = JSON.parse(options.body);
+    return {
+      ok: true,
+      status: 200,
+      json: async () => ({ candidates: [{ content: { parts: [{ text: '{}' }] } }] })
+    };
+  };
+  try {
+    const response = await invoke(body);
+    return {
+      response,
+      prompt: sentPayload?.contents?.[0]?.parts?.[0]?.text || ''
+    };
+  } finally {
+    globalThis.fetch = previousFetch;
+    if (previousKey === undefined) delete process.env.GEMINI_API_KEY;
+    else process.env.GEMINI_API_KEY = previousKey;
+  }
+}
+
+test('Gemini receives only the reviewed analysis text, not ignored raw-text or prompt fields', async () => {
+  const reviewedText = '[NAME_1] must pay rent of $2,000 by May 1. The agreement renews annually.';
+  const { response, prompt } = await invokeWithGemini({
+    documentAnalysis: true,
+    privacyShieldApproved: true,
+    language: 'English',
+    documentText: reviewedText,
+    originalDocumentText: 'Jordan Lee must pay rent of $2,000 by May 1.',
+    prompt: 'Jordan Lee has a private account number 123456789.'
+  });
+  assert.equal(response.statusCode, 200);
+  assert.ok(prompt.includes(reviewedText));
+  assert.ok(prompt.includes('[NAME_1]'));
+  assert.ok(!prompt.includes('Jordan Lee'));
+  assert.ok(!prompt.includes('123456789'));
+});
+
+test('Gemini comparison prompt contains only the two reviewed document versions', async () => {
+  const olderText = '[NAME_1] pays $1,900 by the first day of each month.';
+  const newerText = '[NAME_1] pays $2,000 by the first day of each month.';
+  const { response, prompt } = await invokeWithGemini({
+    documentComparison: true,
+    privacyShieldApproved: true,
+    language: 'English',
+    olderDocumentText: olderText,
+    newerDocumentText: newerText,
+    originalOlderDocumentText: 'Jordan Lee pays $1,900.',
+    originalNewerDocumentText: 'Jordan Lee pays $2,000.',
+    prompt: 'Jordan Lee account 123456789'
+  });
+  assert.equal(response.statusCode, 200);
+  assert.ok(prompt.includes(olderText));
+  assert.ok(prompt.includes(newerText));
+  assert.ok(!prompt.includes('Jordan Lee'));
+  assert.ok(!prompt.includes('123456789'));
+});
+
+test('Gemini follow-up prompt contains only reviewed text and the submitted question', async () => {
+  const reviewedText = '[NAME_1] must give 30 days notice before moving out.';
+  const question = 'What does the 30-day notice requirement mean?';
+  const { response, prompt } = await invokeWithGemini({
+    documentQuestion: true,
+    privacyShieldApproved: true,
+    language: 'English',
+    question,
+    documentText: reviewedText,
+    originalDocumentText: 'Jordan Lee must give 30 days notice.',
+    originalQuestion: 'Can you look up Jordan Lee at jordan.lee@example.com?'
+  });
+  assert.equal(response.statusCode, 200);
+  assert.ok(prompt.includes(reviewedText));
+  assert.ok(prompt.includes(question));
+  assert.ok(!prompt.includes('Jordan Lee'));
+  assert.ok(!prompt.includes('jordan.lee@example.com'));
+});
+
+test('Gemini saved-result translation receives only the reviewed saved fields', async () => {
+  const reviewedStrings = ['[NAME_1] must pay $2,000 by May 1.'];
+  const { response, prompt } = await invokeWithGemini({
+    savedResultTranslation: true,
+    privacyShieldApproved: true,
+    language: 'Spanish',
+    strings: reviewedStrings,
+    originalStrings: ['Jordan Lee must pay $2,000 by May 1.']
+  });
+  assert.equal(response.statusCode, 200);
+  assert.ok(prompt.includes('[NAME_1]'));
+  assert.ok(!prompt.includes('Jordan Lee'));
+});
