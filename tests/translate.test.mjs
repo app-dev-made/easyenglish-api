@@ -173,7 +173,7 @@ async function invokeWithGemini(body) {
   let sentPayload = null;
   process.env.GEMINI_API_KEY = 'test-gemini-key';
   globalThis.fetch = async (url, options = {}) => {
-    assert.match(String(url), /generativelanguage\\.googleapis\\.com/);
+    assert.match(String(url), /generativelanguage\.googleapis\.com/);
     sentPayload = JSON.parse(options.body);
     return {
       ok: true,
