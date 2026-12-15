@@ -343,7 +343,7 @@ ${documentText}`;
   "Simple Word Mode",
   "Replaces hard words throughout the app",
   "Image Auto-Enhance",
-  "Sharpen & fix photos before local text recognition",
+  "Photos stay on this device during text recognition",
   "Haptic Feedback",
   "Feel vibrations on button presses",
   "Delete All My Data",
