@@ -116,7 +116,7 @@ test('semantic evaluator catches a missing waiver condition and contradictory no
   const semanticFixture = {
     ...fixture,
     semanticChecks: [
-      { label: 'fee waiver condition', allOf: ['waived', '\\\\$1,500'] }
+      { label: 'fee waiver condition', allOf: ['waived', '\\$1,500'] }
     ],
     forbiddenClaims: ['fee applies even if the balance requirement is met']
   };
@@ -143,7 +143,7 @@ test('semantic evaluator accepts a clearly explained conditional waiver', () => 
   const semanticFixture = {
     ...fixture,
     semanticChecks: [
-      { label: 'fee waiver condition', allOf: ['waived', '\\\\$1,500'] }
+      { label: 'fee waiver condition', allOf: ['waived', '\\$1,500'] }
     ],
     forbiddenClaims: ['fee applies even if the balance requirement is met']
   };
@@ -169,7 +169,7 @@ test('semantic evaluator accepts a clearly explained conditional waiver', () => 
 test('semantic evaluator requires all linked terms when a condition is relational', () => {
   const semanticFixture = {
     ...fixture,
-    semanticChecks: [{ label: 'conditional waiver', allOf: ['waived', '\\\\$1,500'] }]
+    semanticChecks: [{ label: 'conditional waiver', allOf: ['waived', '\\$1,500'] }]
   };
   const output = {
     bottomLine: 'The fee is waived.',
