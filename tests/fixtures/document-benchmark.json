@@ -62,9 +62,9 @@
       },
       {
         "label": "benefits timing",
-        "anyOf": [
-          "after the probation",
-          "after probation"
+        "allOf": [
+          "after",
+          "probation"
         ]
       }
     ]
@@ -94,7 +94,7 @@
       },
       {
         "label": "conditional flood exclusion",
-        "anyOf": [
+        "allOf": [
           "flood",
           "excluded",
           "endorsement"
@@ -128,7 +128,7 @@
       },
       {
         "label": "possible late fee",
-        "anyOf": [
+        "allOf": [
           "\\$10",
           "may"
         ]
@@ -167,7 +167,7 @@
       },
       {
         "label": "right to reject",
-        "anyOf": [
+        "allOf": [
           "February 20",
           "reject"
         ]
@@ -201,10 +201,9 @@
       },
       {
         "label": "conditional benefit pause",
-        "anyOf": [
-          "if you do not respond",
-          "may be paused",
-          "benefits may"
+        "allOf": [
+          "may",
+          "paused"
         ]
       }
     ]
@@ -221,7 +220,7 @@
     "semanticChecks": [
       {
         "label": "mediation before court",
-        "anyOf": [
+        "allOf": [
           "mediation",
           "before",
           "court"
@@ -361,14 +360,14 @@
       },
       {
         "label": "balance-based waiver",
-        "anyOf": [
+        "allOf": [
           "waived",
           "\\$1,500"
         ]
       },
       {
         "label": "avoidance option",
-        "anyOf": [
+        "allOf": [
           "close",
           "before",
           "fee"
@@ -436,21 +435,21 @@
     "semanticChecks": [
       {
         "label": "claim denial and reason",
-        "anyOf": [
+        "allOf": [
           "unable to cover",
           "flood"
         ]
       },
       {
         "label": "internal appeal period",
-        "anyOf": [
+        "allOf": [
           "45 days",
           "appeal"
         ]
       },
       {
         "label": "premium unaffected",
-        "anyOf": [
+        "allOf": [
           "does not change",
           "premium"
         ]
@@ -481,7 +480,7 @@
       },
       {
         "label": "conditional renewal price",
-        "anyOf": [
+        "allOf": [
           "\\$119.99",
           "unless",
           "cancel"
@@ -489,7 +488,7 @@
       },
       {
         "label": "no refund for current term",
-        "anyOf": [
+        "allOf": [
           "does not refund",
           "current term"
         ]
