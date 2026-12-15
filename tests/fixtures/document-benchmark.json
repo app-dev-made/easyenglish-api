@@ -13,7 +13,7 @@
       {
         "label": "rent amount",
         "anyOf": [
-          "\\$2,150"
+          "$2,150"
         ]
       },
       {
@@ -45,7 +45,7 @@
       {
         "label": "hourly pay",
         "anyOf": [
-          "\\$28.00"
+          "$28.00"
         ]
       },
       {
@@ -83,13 +83,13 @@
       {
         "label": "annual premium",
         "anyOf": [
-          "\\$1,850"
+          "$1,850"
         ]
       },
       {
         "label": "deductible",
         "anyOf": [
-          "\\$1,000"
+          "$1,000"
         ]
       },
       {
@@ -116,7 +116,7 @@
       {
         "label": "current balance",
         "anyOf": [
-          "\\$142.60"
+          "$142.60"
         ]
       },
       {
@@ -129,7 +129,7 @@
       {
         "label": "possible late fee",
         "allOf": [
-          "\\$10",
+          "$10",
           "may"
         ]
       }
@@ -162,7 +162,7 @@
       {
         "label": "minimum payment",
         "anyOf": [
-          "\\$35.00"
+          "$35.00"
         ]
       },
       {
@@ -249,19 +249,19 @@
       {
         "label": "service charge",
         "anyOf": [
-          "\\$40.00"
+          "$40.00"
         ]
       },
       {
         "label": "tax",
         "anyOf": [
-          "\\$4.00"
+          "$4.00"
         ]
       },
       {
         "label": "total due",
         "anyOf": [
-          "\\$44.00"
+          "$44.00"
         ]
       },
       {
@@ -348,7 +348,7 @@
       {
         "label": "monthly maintenance fee",
         "anyOf": [
-          "\\$8"
+          "$8"
         ]
       },
       {
@@ -362,7 +362,7 @@
         "label": "balance-based waiver",
         "allOf": [
           "waived",
-          "\\$1,500"
+          "$1,500"
         ]
       },
       {
@@ -394,19 +394,19 @@
       {
         "label": "amount billed",
         "anyOf": [
-          "\\$640.00"
+          "$640.00"
         ]
       },
       {
         "label": "insurance adjustment",
         "anyOf": [
-          "\\$180.00"
+          "$180.00"
         ]
       },
       {
         "label": "remaining balance",
         "anyOf": [
-          "\\$460.00"
+          "$460.00"
         ]
       },
       {
@@ -481,7 +481,7 @@
       {
         "label": "conditional renewal price",
         "allOf": [
-          "\\$119.99",
+          "$119.99",
           "unless",
           "cancel"
         ]
