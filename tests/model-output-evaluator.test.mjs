@@ -56,3 +56,23 @@ test('evaluator catches unsupported exact number values and malformed output', (
   assert.ok(result.issues.some(issue => issue.includes('importantNumbers.value')));
   assert.equal(scoreDocumentOutput(fixture, null).passed, false);
 });
+
+
+test('evaluator normalizes line wrapping and repeated whitespace when matching evidence', () => {
+  const wrappedFixture = {
+    text: 'Notice. The monthly fee is $8\nbeginning June 1, 2027.',
+    expectedQuotes: ['The monthly fee is $8 beginning June 1, 2027.']
+  };
+  const result = scoreDocumentOutput(wrappedFixture, {
+    bottomLine: 'The notice describes a monthly fee.',
+    keyFindings: [{
+      title: 'Monthly fee',
+      whatItMeans: 'The fee begins on the stated date.',
+      sourceQuote: 'The monthly fee is $8   beginning June 1, 2027.'
+    }],
+    importantNumbers: [],
+    parties: [],
+    translations: []
+  });
+  assert.equal(result.passed, true, result.issues.join('\n'));
+});
