@@ -1,5 +1,5 @@
 export function normalizeEvidence(value) {
-  return String(value ?? '').normalize('NFKC').replace(/\\s+/g, ' ').trim().toLocaleLowerCase();
+  return String(value ?? '').normalize('NFKC').replace(/\s+/g, ' ').trim().toLowerCase();
 }
 
 function hasContinuousQuote(source, quote) {
