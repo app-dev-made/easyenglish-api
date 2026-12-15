@@ -20,6 +20,31 @@ export function scoreDocumentOutput(fixture, output) {
     }
   }
 
+  const semanticText = [
+    output.bottomLine,
+    output.headline,
+    ...(Array.isArray(output.keyFindings) ? output.keyFindings.flatMap(item => [item?.title, item?.whatItMeans]) : []),
+    ...(Array.isArray(output.importantNumbers) ? output.importantNumbers.flatMap(item => [item?.label, item?.context]) : []),
+    ...(Array.isArray(output.nextSteps) ? output.nextSteps.flatMap(item => [item?.action, item?.reason]) : []),
+    ...(Array.isArray(output.redFlags) ? output.redFlags.flatMap(item => [item?.title, item?.description]) : []),
+    ...(Array.isArray(output.translations) ? output.translations.map(item => item?.simple) : [])
+  ].filter(value => typeof value === 'string').join(' ').toLowerCase();
+
+  const semanticIssues = [];
+  for (const check of fixture.semanticChecks || []) {
+    const matched = (check.anyOf || []).some(pattern => {
+      try { return new RegExp(pattern, 'i').test(semanticText); }
+      catch { return false; }
+    });
+    if (!matched) semanticIssues.push('Missing semantic concept: ' + check.label);
+  }
+  for (const claim of fixture.forbiddenClaims || []) {
+    if (semanticText.includes(String(claim).toLowerCase())) {
+      semanticIssues.push('Contradictory or forbidden claim: ' + claim);
+    }
+  }
+  issues.push(...semanticIssues);
+
   const evidenceItems = [];
   for (const field of ['keyFindings', 'importantNumbers', 'parties']) {
     if (!Array.isArray(output[field])) continue;
@@ -81,6 +106,8 @@ export function scoreDocumentOutput(fixture, output) {
     issues,
     expectedQuoteCount: fixture.expectedQuotes.length,
     coveredQuoteCount: fixture.expectedQuotes.length - missingExpectedQuotes.length,
-    evidenceQuoteCount: evidenceItems.length
+    evidenceQuoteCount: evidenceItems.length,
+    semanticCheckCount: (fixture.semanticChecks || []).length,
+    semanticIssueCount: semanticIssues.length
   };
 }
