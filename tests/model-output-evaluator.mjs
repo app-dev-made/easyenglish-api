@@ -62,9 +62,16 @@ export function scoreDocumentOutput(fixture, output) {
 
   if (Array.isArray(output.importantNumbers)) {
     for (const item of output.importantNumbers) {
-      if (item && typeof item.value === 'string' && item.value.trim() &&
-          !hasContinuousQuote(fixture.text, item.value)) {
-        issues.push('importantNumbers.value does not appear verbatim in the source: ' + item.value);
+      if (!item || typeof item.value !== 'string' || !item.value.trim()) {
+        issues.push('An importantNumbers item is missing its exact source value.');
+      } else {
+        if (!hasContinuousQuote(fixture.text, item.value)) {
+          issues.push('importantNumbers.value does not appear verbatim in the source: ' + item.value);
+        }
+        if (typeof item.sourceQuote === 'string' && item.sourceQuote.trim() &&
+            !hasContinuousQuote(item.sourceQuote, item.value)) {
+          issues.push('importantNumbers.value is not supported by its own sourceQuote: ' + item.value);
+        }
       }
     }
   }
