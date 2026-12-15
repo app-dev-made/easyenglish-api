@@ -1,5 +1,4 @@
 import fs from 'node:fs';
-import { pathToFileURL } from 'node:url';
 import { scoreDocumentOutput } from './model-output-evaluator.mjs';
 
 if (!process.env.GEMINI_API_KEY) {
@@ -63,10 +62,10 @@ for (const fixture of selected) {
   const current = results[results.length - 1];
   console.log((current.passed ? 'PASS ' : 'FAIL ') + current.id +
     ' — source passages ' + current.coveredQuoteCount + '/' + current.expectedQuoteCount +
-    (current.issues.length ? '\\n  ' + current.issues.join('\\n  ') : ''));
+    (current.issues.length ? '\n  ' + current.issues.join('\n  ') : ''));
 }
 
 const passed = results.filter(result => result.passed).length;
-console.log('\\nLive Gemini benchmark: ' + passed + '/' + results.length + ' passed.');
+console.log('\nLive Gemini benchmark: ' + passed + '/' + results.length + ' passed.');
 console.log('This is a synthetic evaluation, not proof of correctness on real documents.');
 if (passed !== results.length) process.exitCode = 1;
