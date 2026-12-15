@@ -89,3 +89,24 @@ test('live benchmark fixture set retains all 18 scenarios and seven supported la
     assert.ok(Array.isArray(fixture.expectedQuotes) && fixture.expectedQuotes.length > 0);
   }
 });
+
+
+test('evaluator requires each important number to be supported by its own quotation', () => {
+  const result = scoreDocumentOutput(fixture, {
+    bottomLine: 'The notice explains a monthly fee.',
+    keyFindings: fixture.expectedQuotes.map(sourceQuote => ({
+      title: 'Document term',
+      whatItMeans: 'The quoted term explains a fee or its waiver.',
+      sourceQuote
+    })),
+    importantNumbers: [{
+      label: 'Monthly fee',
+      value: '$1,500',
+      sourceQuote: fixture.expectedQuotes[0]
+    }],
+    parties: [],
+    translations: []
+  });
+  assert.equal(result.passed, false);
+  assert.ok(result.issues.some(issue => issue.includes('not supported by its own sourceQuote')));
+});
