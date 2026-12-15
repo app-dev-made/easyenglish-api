@@ -62,6 +62,7 @@ for (const fixture of selected) {
   const current = results[results.length - 1];
   console.log((current.passed ? 'PASS ' : 'FAIL ') + current.id +
     ' — source passages ' + current.coveredQuoteCount + '/' + current.expectedQuoteCount +
+    ', semantic checks ' + (current.semanticCheckCount - current.semanticIssueCount) + '/' + current.semanticCheckCount +
     (current.issues.length ? '\n  ' + current.issues.join('\n  ') : ''));
 }
 
