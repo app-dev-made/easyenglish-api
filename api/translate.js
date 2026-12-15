@@ -347,7 +347,7 @@ ${documentText}`;
   "Simple Word Mode",
   "Replaces hard words throughout the app",
   "Image Auto-Enhance",
-  "Sharpen & fix photos before sending to AI",
+  "Sharpen & fix photos before local text recognition",
   "Haptic Feedback",
   "Feel vibrations on button presses",
   "Delete All My Data",
@@ -510,7 +510,7 @@ ${documentText}`;
   "PRIVACY SHIELD",
   "Go back",
   "Check",
-  "Anything you scan or paste is sent to Google AI to be explained. Do not include Social Security numbers, passwords, or bank, medical, or immigration details.",
+  "Only the text you review and approve is sent to Google AI. Photos and PDFs are processed locally. Do not include passwords or confidential records.",
   "Text submitted for translation is processed by Google Gemini.",
   "On our free version, this data may be used by the provider to improve AI services.",
   "No logs yet."
