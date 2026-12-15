@@ -130,54 +130,17 @@ export default async function handler(req, res) {
     if (!body || typeof body !== 'object' || Array.isArray(body)) {
       return res.status(400).json({ error: 'Invalid request body.' });
     }
+    if (body.handwritingOcrApproved === true || body.handwritingImage) {
+      return res.status(403).json({ error: 'Handwriting images are not accepted by the analysis API. Use on-device OCR and review the extracted text first.' });
+    }
     const requestBytes = Buffer.byteLength(JSON.stringify(body), 'utf8');
-    const requestLimit = body.handwritingOcrApproved === true ? 3700000 : 100000;
-    if (requestBytes > requestLimit) {
+    if (requestBytes > 100000) {
       return res.status(413).json({ error: 'Request is too large. Please shorten the text and try again.' });
     }
     const { prompt, imageData, privacyShieldApproved } = body;
 
     if (imageData) {
       return res.status(403).json({ error: 'Image analysis is disabled until image redaction is supported.' });
-    }
-
-    if (body.handwritingOcrApproved === true) {
-      const image = body.handwritingImage;
-      const validMime = image && ['image/jpeg', 'image/png', 'image/webp'].includes(image.mimeType);
-      const validData = image && typeof image.data === 'string' &&
-        image.data.length > 100 && image.data.length <= 3200000 &&
-        image.data.length % 4 === 0 &&
-        /^[A-Za-z0-9+/]+={0,2}$/.test(image.data);
-      if (!validMime || !validData) {
-        return res.status(400).json({ error: 'Invalid handwriting image. Choose a smaller JPEG, PNG, or WebP crop.' });
-      }
-
-      const apiKey = process.env.GEMINI_API_KEY;
-      if (!apiKey) return res.status(500).json({ error: 'AI service is not configured.' });
-      const transcriptionPrompt = [
-        'Transcribe all handwritten text visible in this document image, preserving its reading order and paragraph breaks where possible.',
-        'Return only the transcription, with no introduction, explanation, quotation marks, or markdown.',
-        'Preserve the writer’s spelling, capitalization, punctuation, numbers, and unusual names exactly as visible.',
-        'Use [unclear] for any character or word you genuinely cannot read. Do not invent missing words or use context to silently guess. Ignore printed labels and unrelated graphics unless they are part of the handwritten content.',
-        'Do not correct grammar or spelling. If two readings are plausible, write both separated by [or].'
-      ].join(' ');
-      const response = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [
-              { inlineData: { mimeType: image.mimeType, data: image.data } },
-              { text: transcriptionPrompt }
-            ] }],
-            generationConfig: { temperature: 0.1, maxOutputTokens: 300 }
-          }),
-          signal: AbortSignal.timeout(25000)
-        }
-      );
-      const data = await response.json();
-      return res.status(response.status).json(data);
     }
 
     let safePrompt = prompt;
