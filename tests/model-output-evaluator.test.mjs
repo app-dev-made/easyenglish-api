@@ -88,6 +88,8 @@ test('live benchmark fixture set retains all 18 scenarios and seven supported la
     assert.ok(fixture.id && fixture.type && fixture.text.length >= 5);
     assert.ok(Array.isArray(fixture.expectedQuotes) && fixture.expectedQuotes.length > 0);
   }
+  assert.equal(fixtures.filter(fixture => fixture.semanticChecks?.length).length, 12);
+  assert.equal(fixtures.reduce((count, fixture) => count + (fixture.semanticChecks?.length || 0), 0), 40);
 });
 
 
