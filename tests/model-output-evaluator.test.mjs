@@ -110,3 +110,57 @@ test('evaluator requires each important number to be supported by its own quotat
   assert.equal(result.passed, false);
   assert.ok(result.issues.some(issue => issue.includes('not supported by its own sourceQuote')));
 });
+
+
+test('semantic evaluator catches a missing waiver condition and contradictory no-waiver claim', () => {
+  const semanticFixture = {
+    ...fixture,
+    semanticChecks: [
+      { label: 'fee waiver condition', anyOf: ['waived', '\\\\$1,500'] }
+    ],
+    forbiddenClaims: ['fee applies even if the balance requirement is met']
+  };
+  const output = {
+    bottomLine: 'The monthly fee is $8.',
+    keyFindings: fixture.expectedQuotes.map(sourceQuote => ({
+      title: 'Fee term',
+      whatItMeans: 'The fee is described.',
+      sourceQuote
+    })),
+    importantNumbers: [
+      { label: 'Monthly fee', value: '$8', sourceQuote: fixture.expectedQuotes[0] }
+    ],
+    parties: [],
+    translations: []
+  };
+  const result = scoreDocumentOutput(semanticFixture, output);
+  assert.equal(result.passed, false);
+  assert.ok(result.issues.some(issue => issue.includes('Missing semantic concept: fee waiver condition')));
+  assert.equal(result.semanticCheckCount, 1);
+});
+
+test('semantic evaluator accepts a clearly explained conditional waiver', () => {
+  const semanticFixture = {
+    ...fixture,
+    semanticChecks: [
+      { label: 'fee waiver condition', anyOf: ['waived', '\\\\$1,500'] }
+    ],
+    forbiddenClaims: ['fee applies even if the balance requirement is met']
+  };
+  const output = {
+    bottomLine: 'The $8 monthly fee is waived when the average daily balance is at least $1,500.',
+    keyFindings: fixture.expectedQuotes.map(sourceQuote => ({
+      title: 'Fee term',
+      whatItMeans: 'The fee condition is explained.',
+      sourceQuote
+    })),
+    importantNumbers: [
+      { label: 'Monthly fee', value: '$8', sourceQuote: fixture.expectedQuotes[0] }
+    ],
+    parties: [],
+    translations: []
+  };
+  const result = scoreDocumentOutput(semanticFixture, output);
+  assert.equal(result.passed, true, result.issues.join('\\n'));
+  assert.equal(result.semanticIssueCount, 0);
+});
