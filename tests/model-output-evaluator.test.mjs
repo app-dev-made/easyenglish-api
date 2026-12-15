@@ -1,0 +1,58 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { scoreDocumentOutput } from './model-output-evaluator.mjs';
+
+const fixture = {
+  id: 'sample',
+  text: 'Notice. The monthly fee is $8 beginning June 1, 2027. The fee is waived when the average daily balance is at least $1,500.',
+  expectedQuotes: [
+    'The monthly fee is $8 beginning June 1, 2027.',
+    'The fee is waived when the average daily balance is at least $1,500.'
+  ]
+};
+
+test('evaluator accepts complete source-grounded output', () => {
+  const output = {
+    bottomLine: 'A new monthly fee may apply, but the stated balance condition waives it.',
+    keyFindings: fixture.expectedQuotes.map(sourceQuote => ({
+      title: 'Document term',
+      whatItMeans: 'The quoted term explains a fee or its waiver.',
+      sourceQuote
+    })),
+    importantNumbers: [
+      { label: 'Monthly fee', value: '$8', sourceQuote: fixture.expectedQuotes[0] },
+      { label: 'Waiver threshold', value: '$1,500', sourceQuote: fixture.expectedQuotes[1] }
+    ],
+    parties: [],
+    translations: []
+  };
+  const result = scoreDocumentOutput(fixture, output);
+  assert.equal(result.passed, true, result.issues.join('\n'));
+  assert.equal(result.coveredQuoteCount, 2);
+});
+
+test('evaluator catches an invented source quotation', () => {
+  const result = scoreDocumentOutput(fixture, {
+    bottomLine: 'The notice explains a fee.',
+    keyFindings: [{ title: 'Penalty', whatItMeans: 'A fee applies.', sourceQuote: 'A $99 penalty applies immediately.' }],
+    importantNumbers: [],
+    parties: [],
+    translations: []
+  });
+  assert.equal(result.passed, false);
+  assert.ok(result.issues.some(issue => issue.includes('Unsupported sourceQuote')));
+  assert.ok(result.issues.some(issue => issue.includes('Expected material source passage')));
+});
+
+test('evaluator catches unsupported exact number values and malformed output', () => {
+  const result = scoreDocumentOutput(fixture, {
+    bottomLine: 'The notice explains a fee.',
+    keyFindings: [{ title: 'Fee', whatItMeans: 'The fee is $99.', sourceQuote: fixture.expectedQuotes[0] }],
+    importantNumbers: [{ label: 'Fee', value: '$99', sourceQuote: fixture.expectedQuotes[0] }],
+    parties: [],
+    translations: []
+  });
+  assert.equal(result.passed, false);
+  assert.ok(result.issues.some(issue => issue.includes('importantNumbers.value')));
+  assert.equal(scoreDocumentOutput(fixture, null).passed, false);
+});
