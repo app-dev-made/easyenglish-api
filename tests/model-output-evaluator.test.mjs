@@ -76,3 +76,16 @@ test('evaluator normalizes line wrapping and repeated whitespace when matching e
   });
   assert.equal(result.passed, true, result.issues.join('\n'));
 });
+
+
+test('live benchmark fixture set retains all 18 scenarios and seven supported languages', async () => {
+  const fs = await import('node:fs');
+  const fixtures = JSON.parse(fs.readFileSync(new URL('./fixtures/document-benchmark.json', import.meta.url), 'utf8'));
+  const languages = new Set(fixtures.map(item => item.language));
+  assert.equal(fixtures.length, 18);
+  assert.deepEqual([...languages].sort(), ['Chinese', 'English', 'Hindi', 'Japanese', 'Korean', 'Spanish', 'Telugu'].sort());
+  for (const fixture of fixtures) {
+    assert.ok(fixture.id && fixture.type && fixture.text.length >= 5);
+    assert.ok(Array.isArray(fixture.expectedQuotes) && fixture.expectedQuotes.length > 0);
+  }
+});
