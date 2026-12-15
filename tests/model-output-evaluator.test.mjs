@@ -116,7 +116,7 @@ test('semantic evaluator catches a missing waiver condition and contradictory no
   const semanticFixture = {
     ...fixture,
     semanticChecks: [
-      { label: 'fee waiver condition', anyOf: ['waived', '\\\\$1,500'] }
+      { label: 'fee waiver condition', allOf: ['waived', '\\\\$1,500'] }
     ],
     forbiddenClaims: ['fee applies even if the balance requirement is met']
   };
@@ -143,7 +143,7 @@ test('semantic evaluator accepts a clearly explained conditional waiver', () => 
   const semanticFixture = {
     ...fixture,
     semanticChecks: [
-      { label: 'fee waiver condition', anyOf: ['waived', '\\\\$1,500'] }
+      { label: 'fee waiver condition', allOf: ['waived', '\\\\$1,500'] }
     ],
     forbiddenClaims: ['fee applies even if the balance requirement is met']
   };
@@ -163,4 +163,24 @@ test('semantic evaluator accepts a clearly explained conditional waiver', () => 
   const result = scoreDocumentOutput(semanticFixture, output);
   assert.equal(result.passed, true, result.issues.join('\\n'));
   assert.equal(result.semanticIssueCount, 0);
+});
+
+
+test('semantic evaluator requires all linked terms when a condition is relational', () => {
+  const semanticFixture = {
+    ...fixture,
+    semanticChecks: [{ label: 'conditional waiver', allOf: ['waived', '\\\\$1,500'] }]
+  };
+  const output = {
+    bottomLine: 'The fee is waived.',
+    keyFindings: fixture.expectedQuotes.map(sourceQuote => ({
+      title: 'Fee term', whatItMeans: 'The fee is described.', sourceQuote
+    })),
+    importantNumbers: [],
+    parties: [],
+    translations: []
+  };
+  const result = scoreDocumentOutput(semanticFixture, output);
+  assert.equal(result.passed, false);
+  assert.ok(result.issues.some(issue => issue.includes('Missing semantic concept: conditional waiver')));
 });
