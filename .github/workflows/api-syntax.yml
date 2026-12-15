@@ -21,4 +21,4 @@ jobs:
           node --input-type=module --check < api/translate.js
           node --input-type=module --check < api/health.js
       - name: Test server-side privacy validation
-        run: node --test tests/translate.test.mjs
+        run: node --test tests/translate.test.mjs tests/model-output-evaluator.test.mjs
