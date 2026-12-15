@@ -32,10 +32,13 @@ export function scoreDocumentOutput(fixture, output) {
 
   const semanticIssues = [];
   for (const check of fixture.semanticChecks || []) {
-    const matched = (check.anyOf || []).some(pattern => {
+    const matches = pattern => {
       try { return new RegExp(pattern, 'i').test(semanticText); }
       catch { return false; }
-    });
+    };
+    const matched = Array.isArray(check.allOf) && check.allOf.length
+      ? check.allOf.every(matches)
+      : (check.anyOf || []).some(matches);
     if (!matched) semanticIssues.push('Missing semantic concept: ' + check.label);
   }
   for (const claim of fixture.forbiddenClaims || []) {
