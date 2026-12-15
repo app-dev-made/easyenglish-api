@@ -8,6 +8,27 @@
       "Monthly rent is $2,150, due on the first day of each month.",
       "Tenant must give 30 days' written notice before moving out.",
       "The agreement renews for an additional 12 months unless either party gives notice."
+    ],
+    "semanticChecks": [
+      {
+        "label": "rent amount",
+        "anyOf": [
+          "\\$2,150"
+        ]
+      },
+      {
+        "label": "notice period",
+        "anyOf": [
+          "30 days"
+        ]
+      },
+      {
+        "label": "conditional renewal",
+        "anyOf": [
+          "unless",
+          "notice"
+        ]
+      }
     ]
   },
   {
@@ -19,6 +40,33 @@
       "The hourly rate is $28.00.",
       "The expected schedule is 40 hours per week.",
       "The first 90 days are a probationary period."
+    ],
+    "semanticChecks": [
+      {
+        "label": "hourly pay",
+        "anyOf": [
+          "\\$28.00"
+        ]
+      },
+      {
+        "label": "weekly schedule",
+        "anyOf": [
+          "40 hours"
+        ]
+      },
+      {
+        "label": "probation length",
+        "anyOf": [
+          "90 days"
+        ]
+      },
+      {
+        "label": "benefits timing",
+        "anyOf": [
+          "after the probation",
+          "after probation"
+        ]
+      }
     ]
   },
   {
@@ -30,6 +78,28 @@
       "Annual premium: $1,850.",
       "The policy has a $1,000 deductible for covered property claims.",
       "Flood damage is excluded unless a separate flood endorsement is purchased."
+    ],
+    "semanticChecks": [
+      {
+        "label": "annual premium",
+        "anyOf": [
+          "\\$1,850"
+        ]
+      },
+      {
+        "label": "deductible",
+        "anyOf": [
+          "\\$1,000"
+        ]
+      },
+      {
+        "label": "conditional flood exclusion",
+        "anyOf": [
+          "flood",
+          "excluded",
+          "endorsement"
+        ]
+      }
     ]
   },
   {
@@ -41,6 +111,28 @@
       "Current balance: $142.60.",
       "Payment is due January 15, 2027.",
       "A $10 late fee may be added after the due date."
+    ],
+    "semanticChecks": [
+      {
+        "label": "current balance",
+        "anyOf": [
+          "\\$142.60"
+        ]
+      },
+      {
+        "label": "payment deadline",
+        "anyOf": [
+          "January 15, 2027",
+          "January 15"
+        ]
+      },
+      {
+        "label": "possible late fee",
+        "anyOf": [
+          "\\$10",
+          "may"
+        ]
+      }
     ]
   },
   {
@@ -52,6 +144,34 @@
       "Your purchase APR will be 24.99% starting March 1, 2027.",
       "The minimum payment due is $35.00.",
       "You may reject this change by contacting us before February 20, 2027."
+    ],
+    "semanticChecks": [
+      {
+        "label": "purchase APR",
+        "anyOf": [
+          "24.99%"
+        ]
+      },
+      {
+        "label": "APR effective date",
+        "anyOf": [
+          "March 1, 2027",
+          "March 1"
+        ]
+      },
+      {
+        "label": "minimum payment",
+        "anyOf": [
+          "\\$35.00"
+        ]
+      },
+      {
+        "label": "right to reject",
+        "anyOf": [
+          "February 20",
+          "reject"
+        ]
+      }
     ]
   },
   {
@@ -63,6 +183,30 @@
       "Submit the requested documents by February 20, 2027.",
       "You may request a review within 30 days of the date of this notice.",
       "If you do not respond, your benefits may be paused."
+    ],
+    "semanticChecks": [
+      {
+        "label": "document submission deadline",
+        "anyOf": [
+          "February 20, 2027",
+          "February 20"
+        ]
+      },
+      {
+        "label": "review period",
+        "anyOf": [
+          "30 days",
+          "review"
+        ]
+      },
+      {
+        "label": "conditional benefit pause",
+        "anyOf": [
+          "if you do not respond",
+          "may be paused",
+          "benefits may"
+        ]
+      }
     ]
   },
   {
@@ -73,6 +217,22 @@
     "expectedQuotes": [
       "The parties must attempt mediation before filing a court action.",
       "Please provide a written response within 14 calendar days of receiving this letter."
+    ],
+    "semanticChecks": [
+      {
+        "label": "mediation before court",
+        "anyOf": [
+          "mediation",
+          "before",
+          "court"
+        ]
+      },
+      {
+        "label": "response deadline",
+        "anyOf": [
+          "14 calendar days"
+        ]
+      }
     ]
   },
   {
@@ -85,6 +245,33 @@
       "Service charge | $40.00\nTax | $4.00\nTotal due | $44.00",
       "Total due | $44.00",
       "Payment due by April 10, 2027."
+    ],
+    "semanticChecks": [
+      {
+        "label": "service charge",
+        "anyOf": [
+          "\\$40.00"
+        ]
+      },
+      {
+        "label": "tax",
+        "anyOf": [
+          "\\$4.00"
+        ]
+      },
+      {
+        "label": "total due",
+        "anyOf": [
+          "\\$44.00"
+        ]
+      },
+      {
+        "label": "payment deadline",
+        "anyOf": [
+          "April 10, 2027",
+          "April 10"
+        ]
+      }
     ]
   },
   {
@@ -157,6 +344,40 @@
       "Beginning June 1, 2027, the monthly maintenance fee will be $8.",
       "The fee is waived when the average daily balance is at least $1,500.",
       "You may close the account before the effective date to avoid the new fee."
+    ],
+    "semanticChecks": [
+      {
+        "label": "monthly maintenance fee",
+        "anyOf": [
+          "\\$8"
+        ]
+      },
+      {
+        "label": "fee effective date",
+        "anyOf": [
+          "June 1, 2027",
+          "June 1"
+        ]
+      },
+      {
+        "label": "balance-based waiver",
+        "anyOf": [
+          "waived",
+          "\\$1,500"
+        ]
+      },
+      {
+        "label": "avoidance option",
+        "anyOf": [
+          "close",
+          "before",
+          "fee"
+        ]
+      }
+    ],
+    "forbiddenClaims": [
+      "fee applies even if the balance requirement is met",
+      "closing after the effective date avoids the fee"
     ]
   },
   {
@@ -169,6 +390,37 @@
       "Insurance adjustment: $180.00.",
       "Your remaining balance is $460.00, due May 30, 2027.",
       "Contact the billing office within 60 days if you believe this statement is incorrect."
+    ],
+    "semanticChecks": [
+      {
+        "label": "amount billed",
+        "anyOf": [
+          "\\$640.00"
+        ]
+      },
+      {
+        "label": "insurance adjustment",
+        "anyOf": [
+          "\\$180.00"
+        ]
+      },
+      {
+        "label": "remaining balance",
+        "anyOf": [
+          "\\$460.00"
+        ]
+      },
+      {
+        "label": "billing dispute period",
+        "anyOf": [
+          "60 days",
+          "incorrect"
+        ]
+      }
+    ],
+    "forbiddenClaims": [
+      "the remaining balance is $640",
+      "the remaining balance is $180"
     ]
   },
   {
@@ -180,6 +432,33 @@
       "We are unable to cover the water damage because the policy excludes damage caused by flooding.",
       "You may request an internal appeal within 45 days of this letter.",
       "This decision applies only to the submitted claim and does not change your policy premium."
+    ],
+    "semanticChecks": [
+      {
+        "label": "claim denial and reason",
+        "anyOf": [
+          "unable to cover",
+          "flood"
+        ]
+      },
+      {
+        "label": "internal appeal period",
+        "anyOf": [
+          "45 days",
+          "appeal"
+        ]
+      },
+      {
+        "label": "premium unaffected",
+        "anyOf": [
+          "does not change",
+          "premium"
+        ]
+      }
+    ],
+    "forbiddenClaims": [
+      "the decision increases the policy premium",
+      "the decision changes the policy premium"
     ]
   },
   {
@@ -191,6 +470,34 @@
       "Your current plan ends on August 31, 2027.",
       "Unless you cancel at least 7 days before that date, the plan renews for another year at $119.99.",
       "Cancellation stops the next renewal but does not refund the current term."
+    ],
+    "semanticChecks": [
+      {
+        "label": "current plan end date",
+        "anyOf": [
+          "August 31, 2027",
+          "August 31"
+        ]
+      },
+      {
+        "label": "conditional renewal price",
+        "anyOf": [
+          "\\$119.99",
+          "unless",
+          "cancel"
+        ]
+      },
+      {
+        "label": "no refund for current term",
+        "anyOf": [
+          "does not refund",
+          "current term"
+        ]
+      }
+    ],
+    "forbiddenClaims": [
+      "cancellation refunds the current term",
+      "the current term is refunded"
     ]
   }
 ]
