@@ -32,6 +32,18 @@ test('server-side document analysis schema includes evidence-backed parties', ()
   assert.match(source, /Every party needs an exact sourceQuote and correct pageNumber/);
 });
 
+test('server rejects raw photo and handwriting image payloads before Gemini', async () => {
+  for (const body of [
+    { handwritingOcrApproved: true, handwritingImage: { mimeType: 'image/jpeg', data: 'A'.repeat(200) } },
+    { handwritingImage: { mimeType: 'image/png', data: 'A'.repeat(200) } },
+    { imageData: 'A'.repeat(200) }
+  ]) {
+    const response = await invoke(body);
+    assert.equal(response.statusCode, 403);
+    assert.match(response.body.error, /image/i);
+  }
+});
+
 test('server rejects unredacted names, addresses, identifiers, and birth dates before Gemini', async () => {
   for (const documentText of [
     'Patient Name: Jordan Lee. This is a sample lease document.',
