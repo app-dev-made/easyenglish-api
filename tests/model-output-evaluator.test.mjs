@@ -186,3 +186,24 @@ test('semantic evaluator requires all linked terms when a condition is relationa
   assert.equal(result.passed, false);
   assert.ok(result.issues.some(issue => issue.includes('Missing semantic concept: conditional waiver')));
 });
+
+
+test('semantic evaluator flags a known contradictory explanation', () => {
+  const semanticFixture = {
+    ...fixture,
+    semanticChecks: [{ label: 'fee waiver condition', allOf: ['waived', '$1,500'] }],
+    forbiddenClaims: ['fee applies even if the balance requirement is met']
+  };
+  const output = {
+    bottomLine: 'The fee applies even if the balance requirement is met.',
+    keyFindings: fixture.expectedQuotes.map(sourceQuote => ({
+      title: 'Fee term', whatItMeans: 'The fee is described.', sourceQuote
+    })),
+    importantNumbers: [],
+    parties: [],
+    translations: []
+  };
+  const result = scoreDocumentOutput(semanticFixture, output);
+  assert.equal(result.passed, false);
+  assert.ok(result.issues.some(issue => issue.includes('Contradictory or forbidden claim')));
+});
