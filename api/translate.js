@@ -294,6 +294,7 @@ ${documentText}`;
   "Scary Document",
   "Legal letters, work contracts, rental agreements — we'll translate the confusing stuff into plain language.",
   "Explain in:",
+  "Search languages…",
   "Add to Home Screen",
   "for faster access anytime.",
   "Install",
