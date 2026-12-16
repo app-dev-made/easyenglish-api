@@ -514,8 +514,7 @@ ${documentText}`;
   "Only the text you review and approve is sent to Google AI. Photos and PDFs are processed locally. Do not include passwords or confidential records.",
   "Text submitted for translation is processed by Google Gemini.",
   "On our free version, this data may be used by the provider to improve AI services.",
-  "No logs yet."
-
+  "No logs yet.",
   "Preparing document…",
   "Loading text recognition language…",
   "Recognizing text…",
