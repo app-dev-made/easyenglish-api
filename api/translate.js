@@ -2,6 +2,10 @@ import { createHash } from 'node:crypto';
 
 const RATE_LIMIT_MAX = 30;
 const RATE_LIMIT_WINDOW_SECONDS = 60;
+const SUPPORTED_TRANSLATION_LANGUAGES = [
+  'Spanish', 'Chinese', 'Simplified Chinese', 'Hindi', 'Telugu', 'Korean', 'Japanese',
+  'French', 'Portuguese', 'German', 'Arabic', 'Russian', 'Bengali', 'Urdu', 'Vietnamese', 'Indonesian'
+];
 
 function maskConfirmedFalsePositives(value, candidates) {
   let output = String(value || '');
@@ -254,7 +258,7 @@ ${question}
 REVIEWED DOCUMENT TEXT:
 ${documentText}`;
     } else if (body.savedResultTranslation === true) {
-      const allowedLanguages = ['English', 'Spanish', 'Chinese', 'Simplified Chinese', 'Hindi', 'Telugu', 'Korean', 'Japanese'];
+      const allowedLanguages = ['English', ...SUPPORTED_TRANSLATION_LANGUAGES];
       if (body.privacyShieldApproved !== true || !allowedLanguages.includes(body.language) ||
           !Array.isArray(body.strings) || body.strings.length < 1 || body.strings.length > 100 ||
           body.strings.some(s => typeof s !== 'string' || !s.trim() || s.length > 3000)) {
@@ -272,7 +276,7 @@ ${documentText}`;
       }
       safePrompt = `Translate these saved analysis fields into simple, natural ${body.language}. Return ONLY a raw JSON array of exactly ${body.strings.length} strings in the same order. Preserve all numbers, placeholders such as [NAME_1], and meaning. Do not add explanations or markdown.\n\n${stringsText}`;
     } else if (body.uiTranslation === true) {
-      const allowedLanguages = ['Spanish', 'Chinese', 'Simplified Chinese', 'Hindi', 'Telugu', 'Korean', 'Japanese'];
+      const allowedLanguages = SUPPORTED_TRANSLATION_LANGUAGES;
       if (!allowedLanguages.includes(body.language) || !Array.isArray(body.strings) ||
           body.strings.length < 1 || body.strings.length > 40 ||
           body.strings.some(s => typeof s !== 'string' || s.length > 500)) {
