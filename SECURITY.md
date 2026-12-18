@@ -11,7 +11,7 @@ The `privacy-shield-dev` preview currently uses these Preview-only Vercel variab
 - `RATE_LIMIT_HASH_SECRET`
 - `REQUIRE_RATE_LIMIT=true`
 
-When `REQUIRE_RATE_LIMIT=true`, the API fails closed with HTTP 503 if Redis is missing or unavailable. The preview must be redeployed after changing environment variables.
+When `REQUIRE_RATE_LIMIT=true`, the API fails closed with HTTP 503 if Redis is missing or unavailable. Production deployments also fail closed automatically whenever `VERCEL_ENV=production`, even if the flag was accidentally omitted. The preview must be redeployed after changing environment variables.
 
 ## Production release requirements
 
