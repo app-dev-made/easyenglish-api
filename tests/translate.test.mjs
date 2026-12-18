@@ -25,6 +25,7 @@ process.env.GEMINI_API_KEY = '';
 delete process.env.REQUIRE_RATE_LIMIT;
 delete process.env.UPSTASH_REDIS_REST_URL;
 delete process.env.UPSTASH_REDIS_REST_TOKEN;
+delete process.env.VERCEL_ENV;
 
 test('server-side document analysis schema includes evidence-backed parties', () => {
   assert.match(source, /"parties": \[\{"name":"exact party name as written"/);
@@ -274,4 +275,23 @@ test('Gemini saved-result translation receives only the reviewed saved fields', 
   assert.equal(response.statusCode, 200);
   assert.ok(prompt.includes('[NAME_1]'));
   assert.ok(!prompt.includes('Jordan Lee'));
+});
+
+
+test('production API fails closed when shared rate limiting is not configured', async () => {
+  const previous = process.env.VERCEL_ENV;
+  process.env.VERCEL_ENV = 'production';
+  try {
+    const response = await invoke({
+      documentAnalysis: true,
+      privacyShieldApproved: true,
+      language: 'English',
+      documentText: 'This is a fictional document with ordinary text and no identifiers.'
+    });
+    assert.equal(response.statusCode, 503);
+    assert.match(response.body.error, /protection service is not fully configured/i);
+  } finally {
+    if (previous === undefined) delete process.env.VERCEL_ENV;
+    else process.env.VERCEL_ENV = previous;
+  }
 });
