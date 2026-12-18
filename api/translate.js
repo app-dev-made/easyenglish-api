@@ -51,7 +51,7 @@ function containsPotentialPersonalInformation(value) {
 async function enforceSharedRateLimit(req, res) {
   const redisUrl = process.env.UPSTASH_REDIS_REST_URL;
   const redisToken = process.env.UPSTASH_REDIS_REST_TOKEN;
-  const required = process.env.REQUIRE_RATE_LIMIT === 'true';
+  const required = process.env.REQUIRE_RATE_LIMIT === 'true' || process.env.VERCEL_ENV === 'production';
 
   if (!redisUrl || !redisToken || (required && !process.env.RATE_LIMIT_HASH_SECRET)) {
     if (required) {
