@@ -9,7 +9,7 @@ export default function handler(req, res) {
   return res.status(200).json({
     ok: true,
     service: 'easyenglish-api',
-    environment: 'preview',
+    environment: process.env.VERCEL_ENV || 'unknown',
     privacyShield: true,
     geminiConfigured: Boolean(process.env.GEMINI_API_KEY)
   });
