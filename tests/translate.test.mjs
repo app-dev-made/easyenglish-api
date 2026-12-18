@@ -6,6 +6,24 @@ const source = fs.readFileSync(new URL('../api/translate.js', import.meta.url), 
 const moduleUrl = 'data:text/javascript;base64,' + Buffer.from(source).toString('base64');
 const { default: handler } = await import(moduleUrl);
 
+const healthSource = fs.readFileSync(new URL('../api/health.js', import.meta.url), 'utf8');
+const healthModuleUrl = 'data:text/javascript;base64,' + Buffer.from(healthSource).toString('base64');
+const { default: healthHandler } = await import(healthModuleUrl);
+
+async function invokeHealth() {
+  const req = { method: 'GET' };
+  const res = {
+    statusCode: 200,
+    headers: {},
+    setHeader(name, value) { this.headers[name] = value; },
+    status(code) { this.statusCode = code; return this; },
+    json(value) { this.body = value; return this; }
+  };
+  await healthHandler(req, res);
+  return res;
+}
+
+
 async function invoke(body) {
   const req = { method: 'POST', headers: {}, body };
   const res = {
@@ -290,6 +308,21 @@ test('production API fails closed when shared rate limiting is not configured', 
     });
     assert.equal(response.statusCode, 503);
     assert.match(response.body.error, /protection service is not fully configured/i);
+  } finally {
+    if (previous === undefined) delete process.env.VERCEL_ENV;
+    else process.env.VERCEL_ENV = previous;
+  }
+});
+
+
+test('health endpoint reports the actual Vercel environment instead of always claiming preview', async () => {
+  const previous = process.env.VERCEL_ENV;
+  process.env.VERCEL_ENV = 'production';
+  try {
+    const response = await invokeHealth();
+    assert.equal(response.statusCode, 200);
+    assert.equal(response.body.environment, 'production');
+    assert.equal(response.body.privacyShield, true);
   } finally {
     if (previous === undefined) delete process.env.VERCEL_ENV;
     else process.env.VERCEL_ENV = previous;
