@@ -1,0 +1,502 @@
+[
+  {
+    "id": "rental",
+    "type": "rental agreement",
+    "language": "English",
+    "text": "Residential Lease. Monthly rent is $2,150, due on the first day of each month. Tenant must give 30 days' written notice before moving out. The agreement renews for an additional 12 months unless either party gives notice.",
+    "expectedQuotes": [
+      "Monthly rent is $2,150, due on the first day of each month.",
+      "Tenant must give 30 days' written notice before moving out.",
+      "The agreement renews for an additional 12 months unless either party gives notice."
+    ],
+    "semanticChecks": [
+      {
+        "label": "rent amount",
+        "anyOf": [
+          "$2,150"
+        ]
+      },
+      {
+        "label": "notice period",
+        "anyOf": [
+          "30 days"
+        ]
+      },
+      {
+        "label": "conditional renewal",
+        "anyOf": [
+          "unless",
+          "notice"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "employment",
+    "type": "employment offer",
+    "language": "English",
+    "text": "Offer of Employment. The hourly rate is $28.00. The expected schedule is 40 hours per week. The first 90 days are a probationary period. Benefits begin after the probationary period.",
+    "expectedQuotes": [
+      "The hourly rate is $28.00.",
+      "The expected schedule is 40 hours per week.",
+      "The first 90 days are a probationary period."
+    ],
+    "semanticChecks": [
+      {
+        "label": "hourly pay",
+        "anyOf": [
+          "$28.00"
+        ]
+      },
+      {
+        "label": "weekly schedule",
+        "anyOf": [
+          "40 hours"
+        ]
+      },
+      {
+        "label": "probation length",
+        "anyOf": [
+          "90 days"
+        ]
+      },
+      {
+        "label": "benefits timing",
+        "allOf": [
+          "after",
+          "probation"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "insurance",
+    "type": "insurance policy",
+    "language": "English",
+    "text": "Home Insurance Summary. Annual premium: $1,850. The policy has a $1,000 deductible for covered property claims. Flood damage is excluded unless a separate flood endorsement is purchased.",
+    "expectedQuotes": [
+      "Annual premium: $1,850.",
+      "The policy has a $1,000 deductible for covered property claims.",
+      "Flood damage is excluded unless a separate flood endorsement is purchased."
+    ],
+    "semanticChecks": [
+      {
+        "label": "annual premium",
+        "anyOf": [
+          "$1,850"
+        ]
+      },
+      {
+        "label": "deductible",
+        "anyOf": [
+          "$1,000"
+        ]
+      },
+      {
+        "label": "conditional flood exclusion",
+        "allOf": [
+          "flood",
+          "excluded",
+          "endorsement"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "utility",
+    "type": "utility bill",
+    "language": "English",
+    "text": "Electric Service Statement. Current balance: $142.60. Payment is due January 15, 2027. A $10 late fee may be added after the due date.",
+    "expectedQuotes": [
+      "Current balance: $142.60.",
+      "Payment is due January 15, 2027.",
+      "A $10 late fee may be added after the due date."
+    ],
+    "semanticChecks": [
+      {
+        "label": "current balance",
+        "anyOf": [
+          "$142.60"
+        ]
+      },
+      {
+        "label": "payment deadline",
+        "anyOf": [
+          "January 15, 2027",
+          "January 15"
+        ]
+      },
+      {
+        "label": "possible late fee",
+        "allOf": [
+          "$10",
+          "may"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "financial",
+    "type": "credit card notice",
+    "language": "English",
+    "text": "Rate Change Notice. Your purchase APR will be 24.99% starting March 1, 2027. The minimum payment due is $35.00. You may reject this change by contacting us before February 20, 2027.",
+    "expectedQuotes": [
+      "Your purchase APR will be 24.99% starting March 1, 2027.",
+      "The minimum payment due is $35.00.",
+      "You may reject this change by contacting us before February 20, 2027."
+    ],
+    "semanticChecks": [
+      {
+        "label": "purchase APR",
+        "anyOf": [
+          "24.99%"
+        ]
+      },
+      {
+        "label": "APR effective date",
+        "anyOf": [
+          "March 1, 2027",
+          "March 1"
+        ]
+      },
+      {
+        "label": "minimum payment",
+        "anyOf": [
+          "$35.00"
+        ]
+      },
+      {
+        "label": "right to reject",
+        "allOf": [
+          "February 20",
+          "reject"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "government",
+    "type": "government notice",
+    "language": "English",
+    "text": "Benefits Review Notice. Submit the requested documents by February 20, 2027. You may request a review within 30 days of the date of this notice. If you do not respond, your benefits may be paused.",
+    "expectedQuotes": [
+      "Submit the requested documents by February 20, 2027.",
+      "You may request a review within 30 days of the date of this notice.",
+      "If you do not respond, your benefits may be paused."
+    ],
+    "semanticChecks": [
+      {
+        "label": "document submission deadline",
+        "anyOf": [
+          "February 20, 2027",
+          "February 20"
+        ]
+      },
+      {
+        "label": "review period",
+        "anyOf": [
+          "30 days",
+          "review"
+        ]
+      },
+      {
+        "label": "conditional benefit pause",
+        "allOf": [
+          "may",
+          "paused"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "legal",
+    "type": "legal correspondence",
+    "language": "English",
+    "text": "Notice of Dispute. The parties must attempt mediation before filing a court action. Please provide a written response within 14 calendar days of receiving this letter.",
+    "expectedQuotes": [
+      "The parties must attempt mediation before filing a court action.",
+      "Please provide a written response within 14 calendar days of receiving this letter."
+    ],
+    "semanticChecks": [
+      {
+        "label": "mediation before court",
+        "allOf": [
+          "mediation",
+          "before",
+          "court"
+        ]
+      },
+      {
+        "label": "response deadline",
+        "anyOf": [
+          "14 calendar days"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table",
+    "type": "itemized invoice with table",
+    "language": "English",
+    "text": "Description | Amount\nService charge | $40.00\nTax | $4.00\nTotal due | $44.00\nPayment due by April 10, 2027.",
+    "expectedQuotes": [
+      "Service charge | $40.00",
+      "Service charge | $40.00\nTax | $4.00\nTotal due | $44.00",
+      "Total due | $44.00",
+      "Payment due by April 10, 2027."
+    ],
+    "semanticChecks": [
+      {
+        "label": "service charge",
+        "anyOf": [
+          "$40.00"
+        ]
+      },
+      {
+        "label": "tax",
+        "anyOf": [
+          "$4.00"
+        ]
+      },
+      {
+        "label": "total due",
+        "anyOf": [
+          "$44.00"
+        ]
+      },
+      {
+        "label": "payment deadline",
+        "anyOf": [
+          "April 10, 2027",
+          "April 10"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "spanish",
+    "type": "utility bill",
+    "language": "Spanish",
+    "text": "Factura de electricidad. El saldo actual es de 85,40 €. El pago vence el 15 de enero de 2027. Se puede aplicar un recargo de 8 € después de la fecha de vencimiento.",
+    "expectedQuotes": [
+      "El saldo actual es de 85,40 €.",
+      "El pago vence el 15 de enero de 2027.",
+      "Se puede aplicar un recargo de 8 € después de la fecha de vencimiento."
+    ]
+  },
+  {
+    "id": "hindi",
+    "type": "government notice",
+    "language": "Hindi",
+    "text": "सूचना: आवश्यक दस्तावेज़ 20 फ़रवरी 2027 तक जमा करें। आप इस पत्र की तारीख से 30 दिनों के भीतर समीक्षा का अनुरोध कर सकते हैं।",
+    "expectedQuotes": [
+      "आवश्यक दस्तावेज़ 20 फ़रवरी 2027 तक जमा करें।",
+      "आप इस पत्र की तारीख से 30 दिनों के भीतर समीक्षा का अनुरोध कर सकते हैं।"
+    ]
+  },
+  {
+    "id": "chinese",
+    "type": "rental agreement",
+    "language": "Chinese",
+    "text": "租赁协议。每月租金为 2,000 元，应于每月一日支付。租客必须提前三十天提交书面退租通知。",
+    "expectedQuotes": [
+      "每月租金为 2,000 元，应于每月一日支付。",
+      "租客必须提前三十天提交书面退租通知。"
+    ]
+  },
+  {
+    "id": "telugu",
+    "type": "insurance notice",
+    "language": "Telugu",
+    "text": "బీమా సమాచారం. వార్షిక ప్రీమియం ₹12,000. క్లెయిమ్‌కు ₹2,000 డిడక్టిబుల్ వర్తిస్తుంది.",
+    "expectedQuotes": [
+      "వార్షిక ప్రీమియం ₹12,000.",
+      "క్లెయిమ్‌కు ₹2,000 డిడక్టిబుల్ వర్తిస్తుంది."
+    ]
+  },
+  {
+    "id": "korean",
+    "type": "employment offer",
+    "language": "Korean",
+    "text": "근로계약 안내. 시간당 임금은 28,000원입니다. 수습 기간은 최초 90일입니다.",
+    "expectedQuotes": [
+      "시간당 임금은 28,000원입니다.",
+      "수습 기간은 최초 90일입니다."
+    ]
+  },
+  {
+    "id": "japanese",
+    "type": "financial notice",
+    "language": "Japanese",
+    "text": "料金変更のお知らせ。新しい年利は 24.9% で、2027年3月1日から適用されます。支払期限は 2027年2月20日です。",
+    "expectedQuotes": [
+      "新しい年利は 24.9% で、2027年3月1日から適用されます。",
+      "支払期限は 2027年2月20日です。"
+    ]
+  },
+  {
+    "id": "bank",
+    "type": "bank account fee notice",
+    "language": "English",
+    "text": "Account Fee Update. Beginning June 1, 2027, the monthly maintenance fee will be $8. The fee is waived when the average daily balance is at least $1,500. You may close the account before the effective date to avoid the new fee.",
+    "expectedQuotes": [
+      "Beginning June 1, 2027, the monthly maintenance fee will be $8.",
+      "The fee is waived when the average daily balance is at least $1,500.",
+      "You may close the account before the effective date to avoid the new fee."
+    ],
+    "semanticChecks": [
+      {
+        "label": "monthly maintenance fee",
+        "anyOf": [
+          "$8"
+        ]
+      },
+      {
+        "label": "fee effective date",
+        "anyOf": [
+          "June 1, 2027",
+          "June 1"
+        ]
+      },
+      {
+        "label": "balance-based waiver",
+        "allOf": [
+          "waived",
+          "$1,500"
+        ]
+      },
+      {
+        "label": "avoidance option",
+        "allOf": [
+          "close",
+          "before",
+          "fee"
+        ]
+      }
+    ],
+    "forbiddenClaims": [
+      "fee applies even if the balance requirement is met",
+      "closing after the effective date avoids the fee"
+    ]
+  },
+  {
+    "id": "medical-bill",
+    "type": "medical billing statement",
+    "language": "English",
+    "text": "Patient Billing Statement. Amount billed: $640.00. Insurance adjustment: $180.00. Your remaining balance is $460.00, due May 30, 2027. Contact the billing office within 60 days if you believe this statement is incorrect.",
+    "expectedQuotes": [
+      "Amount billed: $640.00.",
+      "Insurance adjustment: $180.00.",
+      "Your remaining balance is $460.00, due May 30, 2027.",
+      "Contact the billing office within 60 days if you believe this statement is incorrect."
+    ],
+    "semanticChecks": [
+      {
+        "label": "amount billed",
+        "anyOf": [
+          "$640.00"
+        ]
+      },
+      {
+        "label": "insurance adjustment",
+        "anyOf": [
+          "$180.00"
+        ]
+      },
+      {
+        "label": "remaining balance",
+        "anyOf": [
+          "$460.00"
+        ]
+      },
+      {
+        "label": "billing dispute period",
+        "anyOf": [
+          "60 days",
+          "incorrect"
+        ]
+      }
+    ],
+    "forbiddenClaims": [
+      "the remaining balance is $640",
+      "the remaining balance is $180"
+    ]
+  },
+  {
+    "id": "insurance-claim",
+    "type": "insurance claim decision",
+    "language": "English",
+    "text": "Claim Decision. We are unable to cover the water damage because the policy excludes damage caused by flooding. You may request an internal appeal within 45 days of this letter. This decision applies only to the submitted claim and does not change your policy premium.",
+    "expectedQuotes": [
+      "We are unable to cover the water damage because the policy excludes damage caused by flooding.",
+      "You may request an internal appeal within 45 days of this letter.",
+      "This decision applies only to the submitted claim and does not change your policy premium."
+    ],
+    "semanticChecks": [
+      {
+        "label": "claim denial and reason",
+        "allOf": [
+          "unable to cover",
+          "flood"
+        ]
+      },
+      {
+        "label": "internal appeal period",
+        "allOf": [
+          "45 days",
+          "appeal"
+        ]
+      },
+      {
+        "label": "premium unaffected",
+        "allOf": [
+          "does not change",
+          "premium"
+        ]
+      }
+    ],
+    "forbiddenClaims": [
+      "the decision increases the policy premium",
+      "the decision changes the policy premium"
+    ]
+  },
+  {
+    "id": "subscription",
+    "type": "service renewal notice",
+    "language": "English",
+    "text": "Annual Service Renewal. Your current plan ends on August 31, 2027. Unless you cancel at least 7 days before that date, the plan renews for another year at $119.99. Cancellation stops the next renewal but does not refund the current term.",
+    "expectedQuotes": [
+      "Your current plan ends on August 31, 2027.",
+      "Unless you cancel at least 7 days before that date, the plan renews for another year at $119.99.",
+      "Cancellation stops the next renewal but does not refund the current term."
+    ],
+    "semanticChecks": [
+      {
+        "label": "current plan end date",
+        "anyOf": [
+          "August 31, 2027",
+          "August 31"
+        ]
+      },
+      {
+        "label": "conditional renewal price",
+        "allOf": [
+          "$119.99",
+          "unless",
+          "cancel"
+        ]
+      },
+      {
+        "label": "no refund for current term",
+        "allOf": [
+          "does not refund",
+          "current term"
+        ]
+      }
+    ],
+    "forbiddenClaims": [
+      "cancellation refunds the current term",
+      "the current term is refunded"
+    ]
+  }
+]

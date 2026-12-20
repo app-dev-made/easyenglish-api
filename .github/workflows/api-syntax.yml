@@ -1,0 +1,28 @@
+name: API syntax checks
+
+on:
+  push:
+    branches:
+      - privacy-shield-dev
+      - main
+  pull_request:
+    branches:
+      - privacy-shield-dev
+      - main
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check serverless API modules
+        run: |
+          node --input-type=module --check < api/translate.js
+          node --input-type=module --check < api/health.js
+      - name: Check live benchmark runner syntax
+        run: node --check tests/run-live-model-benchmark.mjs
+      - name: Test server-side privacy validation and output evaluator
+        run: node --test tests/translate.test.mjs tests/model-output-evaluator.test.mjs
