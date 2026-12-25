@@ -194,6 +194,10 @@ Rules:
 - Do not claim a clause is illegal, enforceable, or invalid. Identify questions and uncertainties instead.
 - Distinguish ordinary terms from genuinely unusual or potentially costly terms. Do not invent red flags.
 - Identify important missing or unclear information as not specified, never guess.
+- Completeness pass: review the entire document from beginning to end before finalizing. Capture every material obligation, right, restriction, fee, amount, date, deadline, duration, renewal or cancellation term, condition, exception, waiver, and stated consequence. Do not stop after the first few issues when more material terms appear later.
+- Preserve the exact trigger and qualification for each term, including words such as unless, only if, except, provided that, before, and after. Pair a rule with its exception so the explanation does not turn a conditional term into an absolute one.
+- When several amounts appear, label each one precisely (for example, billed amount, adjustment, balance, fee, deductible, or total). Never substitute one amount for another or infer a total that the source does not state.
+- For tables and lists, retain the relationship between each label and its value. Do not confuse subtotals, adjustments, credits, and totals.
 - Use concise, accessible language. Avoid alarmist wording and generic boilerplate.
 - Return up to 10 key findings, 12 important numbers/dates, 6 next steps, 5 glossary entries, 6 red flags, and 4 confusing sentence explanations.
 - Write explanatory text in ${language}; keep sourceQuote and translations.original in the document's original language.
