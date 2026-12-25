@@ -363,6 +363,10 @@
         "allOf": [
           "waived",
           "$1,500"
+        ],
+        "noneOf": [
+          "not waived",
+          "does not get waived"
         ]
       },
       {
