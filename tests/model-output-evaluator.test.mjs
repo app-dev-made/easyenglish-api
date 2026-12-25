@@ -82,14 +82,14 @@ test('live benchmark fixture set retains all 18 scenarios and seven supported la
   const fs = await import('node:fs');
   const fixtures = JSON.parse(fs.readFileSync(new URL('./fixtures/document-benchmark.json', import.meta.url), 'utf8'));
   const languages = new Set(fixtures.map(item => item.language));
-  assert.equal(fixtures.length, 18);
+  assert.equal(fixtures.length, 23);
   assert.deepEqual([...languages].sort(), ['Chinese', 'English', 'Hindi', 'Japanese', 'Korean', 'Spanish', 'Telugu'].sort());
   for (const fixture of fixtures) {
     assert.ok(fixture.id && fixture.type && fixture.text.length >= 5);
     assert.ok(Array.isArray(fixture.expectedQuotes) && fixture.expectedQuotes.length > 0);
   }
-  assert.equal(fixtures.filter(fixture => fixture.semanticChecks?.length).length, 12);
-  assert.equal(fixtures.reduce((count, fixture) => count + (fixture.semanticChecks?.length || 0), 0), 40);
+  assert.equal(fixtures.filter(fixture => fixture.semanticChecks?.length).length, 17);
+  assert.equal(fixtures.reduce((count, fixture) => count + (fixture.semanticChecks?.length || 0), 0), 60);
 });
 
 
