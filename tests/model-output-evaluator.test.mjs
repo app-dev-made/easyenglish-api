@@ -188,6 +188,33 @@ test('semantic evaluator requires all linked terms when a condition is relationa
 });
 
 
+
+test('semantic evaluator rejects a required concept that is explicitly negated', () => {
+  const semanticFixture = {
+    ...fixture,
+    semanticChecks: [{
+      label: 'fee waiver condition',
+      allOf: ['fee', 'waived', '$1,500'],
+      noneOf: ['not waived', 'does not get waived']
+    }]
+  };
+  const output = {
+    bottomLine: 'The $8 fee is not waived even when the average daily balance is at least $1,500.',
+    keyFindings: fixture.expectedQuotes.map(sourceQuote => ({
+      title: 'Fee term',
+      whatItMeans: 'The fee is not waived when the balance reaches $1,500.',
+      sourceQuote
+    })),
+    importantNumbers: [{ label: 'Monthly fee', value: '$8', sourceQuote: fixture.expectedQuotes[0] }],
+    parties: [],
+    translations: []
+  };
+  const result = scoreDocumentOutput(semanticFixture, output);
+  assert.equal(result.passed, false);
+  assert.ok(result.issues.some(issue => issue.includes('Contradicted semantic concept: fee waiver condition')));
+});
+
+
 test('semantic evaluator flags a known contradictory explanation', () => {
   const semanticFixture = {
     ...fixture,
