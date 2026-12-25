@@ -498,5 +498,228 @@
       "cancellation refunds the current term",
       "the current term is refunded"
     ]
+  },
+  {
+    "id": "lease-fee-exception",
+    "type": "rental agreement with conditional fee",
+    "language": "English",
+    "text": "Lease Addendum. A $75 processing fee applies to late rent payments received after the fifth calendar day of the month. The fee will not apply if the payment portal is unavailable and the tenant submits payment within one business day after service is restored. The tenant must still pay the monthly rent in full.",
+    "expectedQuotes": [
+      "A $75 processing fee applies to late rent payments received after the fifth calendar day of the month.",
+      "The fee will not apply if the payment portal is unavailable and the tenant submits payment within one business day after service is restored.",
+      "The tenant must still pay the monthly rent in full."
+    ],
+    "semanticChecks": [
+      {
+        "label": "late fee amount and trigger",
+        "allOf": [
+          "$75",
+          "after the fifth calendar day"
+        ]
+      },
+      {
+        "label": "portal outage exception",
+        "allOf": [
+          "fee will not apply",
+          "portal is unavailable"
+        ]
+      },
+      {
+        "label": "one-business-day cure window",
+        "allOf": [
+          "one business day",
+          "service is restored"
+        ]
+      },
+      {
+        "label": "rent remains due",
+        "allOf": [
+          "rent",
+          "in full"
+        ]
+      }
+    ],
+    "forbiddenClaims": [
+      "the $75 fee applies even when the payment portal is unavailable"
+    ]
+  },
+  {
+    "id": "employment-termination",
+    "type": "employment agreement",
+    "language": "English",
+    "text": "Employment Terms. Either party may end employment at any time, subject to applicable notice requirements. If the employee resigns during the first six months, the signing bonus of $1,200 must be repaid within 30 days. Repayment is not required if the company terminates the employee without cause.",
+    "expectedQuotes": [
+      "Either party may end employment at any time, subject to applicable notice requirements.",
+      "If the employee resigns during the first six months, the signing bonus of $1,200 must be repaid within 30 days.",
+      "Repayment is not required if the company terminates the employee without cause."
+    ],
+    "semanticChecks": [
+      {
+        "label": "employment termination qualification",
+        "allOf": [
+          "end employment",
+          "notice requirements"
+        ]
+      },
+      {
+        "label": "signing bonus repayment trigger",
+        "allOf": [
+          "resigns",
+          "first six months",
+          "$1,200"
+        ]
+      },
+      {
+        "label": "repayment deadline",
+        "allOf": [
+          "within 30 days"
+        ]
+      },
+      {
+        "label": "termination exception",
+        "allOf": [
+          "repayment is not required",
+          "without cause"
+        ]
+      }
+    ],
+    "forbiddenClaims": [
+      "the employee must repay the bonus in every termination"
+    ]
+  },
+  {
+    "id": "variable-interest-rate",
+    "type": "loan rate-change notice",
+    "language": "English",
+    "text": "Rate Adjustment Notice. Beginning October 1, 2027, the annual interest rate will change from 6.5% to 8.25%. The rate may decrease at the next review if the reference index falls. Your monthly payment is currently $310 and may change after the rate adjustment. No change will be made to the loan's maturity date.",
+    "expectedQuotes": [
+      "Beginning October 1, 2027, the annual interest rate will change from 6.5% to 8.25%.",
+      "The rate may decrease at the next review if the reference index falls.",
+      "Your monthly payment is currently $310 and may change after the rate adjustment.",
+      "No change will be made to the loan's maturity date."
+    ],
+    "semanticChecks": [
+      {
+        "label": "new rate and effective date",
+        "allOf": [
+          "8.25%",
+          "October 1, 2027"
+        ]
+      },
+      {
+        "label": "conditional future decrease",
+        "allOf": [
+          "may decrease",
+          "if the reference index falls"
+        ]
+      },
+      {
+        "label": "payment uncertainty",
+        "allOf": [
+          "$310",
+          "may change"
+        ]
+      },
+      {
+        "label": "maturity date unchanged",
+        "allOf": [
+          "no change",
+          "maturity date"
+        ]
+      }
+    ],
+    "forbiddenClaims": [
+      "the monthly payment will definitely remain $310"
+    ]
+  },
+  {
+    "id": "refund-policy",
+    "type": "purchase refund policy",
+    "language": "English",
+    "text": "Refund Policy. Requests must be submitted within 21 days after delivery. Items must be unused and include the original receipt. Shipping charges are non-refundable unless the item arrived damaged. Approved refunds are issued to the original payment method within 5 to 10 business days.",
+    "expectedQuotes": [
+      "Requests must be submitted within 21 days after delivery.",
+      "Items must be unused and include the original receipt.",
+      "Shipping charges are non-refundable unless the item arrived damaged.",
+      "Approved refunds are issued to the original payment method within 5 to 10 business days."
+    ],
+    "semanticChecks": [
+      {
+        "label": "refund request deadline",
+        "allOf": [
+          "21 days",
+          "after delivery"
+        ]
+      },
+      {
+        "label": "item condition and receipt",
+        "allOf": [
+          "unused",
+          "original receipt"
+        ]
+      },
+      {
+        "label": "shipping refund exception",
+        "allOf": [
+          "shipping charges",
+          "unless",
+          "damaged"
+        ]
+      },
+      {
+        "label": "refund processing range",
+        "allOf": [
+          "5 to 10 business days",
+          "original payment method"
+        ]
+      }
+    ],
+    "forbiddenClaims": [
+      "shipping charges are refundable in every case"
+    ]
+  },
+  {
+    "id": "missed-government-deadline",
+    "type": "government benefits notice",
+    "language": "English",
+    "text": "Eligibility Review. Please return the requested form by November 12, 2027. If you need more time, contact the review office before that date to ask for an extension; an extension is not automatic. If no form is received and no extension is approved, your application may be closed. You may appeal a closure within 20 days after the closure notice.",
+    "expectedQuotes": [
+      "Please return the requested form by November 12, 2027.",
+      "If you need more time, contact the review office before that date to ask for an extension; an extension is not automatic.",
+      "If no form is received and no extension is approved, your application may be closed.",
+      "You may appeal a closure within 20 days after the closure notice."
+    ],
+    "semanticChecks": [
+      {
+        "label": "form deadline",
+        "allOf": [
+          "November 12, 2027"
+        ]
+      },
+      {
+        "label": "extension must be requested",
+        "allOf": [
+          "contact the review office",
+          "before that date"
+        ]
+      },
+      {
+        "label": "extension is not guaranteed",
+        "allOf": [
+          "extension is not automatic"
+        ]
+      },
+      {
+        "label": "conditional application closure and appeal",
+        "allOf": [
+          "may be closed",
+          "appeal",
+          "20 days"
+        ]
+      }
+    ],
+    "forbiddenClaims": [
+      "an extension is automatically granted"
+    ]
   }
 ]
