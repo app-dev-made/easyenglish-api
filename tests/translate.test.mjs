@@ -45,6 +45,19 @@ delete process.env.UPSTASH_REDIS_REST_URL;
 delete process.env.UPSTASH_REDIS_REST_TOKEN;
 delete process.env.VERCEL_ENV;
 
+test('document analysis prompt explicitly checks full-document coverage and preserves exceptions', async () => {
+  const { response, prompt } = await invokeWithGemini({
+    documentAnalysis: true,
+    privacyShieldApproved: true,
+    language: 'English',
+    documentText: 'A sample agreement with ordinary terms and no personal identifiers.'
+  });
+  assert.equal(response.statusCode, 200);
+  assert.match(prompt, /Completeness pass: review the entire document from beginning to end/);
+  assert.match(prompt, /Pair a rule with its exception/);
+  assert.match(prompt, /Never substitute one amount for another/);
+});
+
 test('server-side document analysis schema includes evidence-backed parties', () => {
   assert.match(source, /"parties": \[\{"name":"exact party name as written"/);
   assert.match(source, /Identify named people and organizations that are explicitly parties/);
