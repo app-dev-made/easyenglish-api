@@ -1,0 +1,33 @@
+name: Live Gemini document benchmark
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "api/translate.js"
+      - "tests/fixtures/document-benchmark.json"
+      - "tests/run-live-model-benchmark.mjs"
+      - ".github/workflows/live-gemini-benchmark.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-gemini-benchmark-main
+  cancel-in-progress: false
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run 23-scenario live Gemini benchmark
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: node tests/run-live-model-benchmark.mjs
