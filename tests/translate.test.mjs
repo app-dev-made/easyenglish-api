@@ -64,6 +64,11 @@ test('server-side document analysis schema includes evidence-backed parties', ()
   assert.match(source, /Every party needs an exact sourceQuote and correct pageNumber/);
 });
 
+test('UI translation allowlist does not advertise sending original images to Gemini', () => {
+  assert.doesNotMatch(source, /Choose OK to send the image to Gemini/);
+  assert.match(source, /Photos stay on this device during text recognition/);
+});
+
 test('server rejects raw photo and handwriting image payloads before Gemini', async () => {
   for (const body of [
     { handwritingOcrApproved: true, handwritingImage: { mimeType: 'image/jpeg', data: 'A'.repeat(200) } },
