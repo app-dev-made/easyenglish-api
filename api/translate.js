@@ -316,7 +316,6 @@ ${documentText}`;
   "Copy & paste from any app",
   "Upload a File",
   "Images, PDFs, Word documents, or text files",
-  "Choose OK to send the image to Gemini. Choose Cancel to use local text recognition instead.",
   "Try these examples",
   "Reading between the lines…",
   "0%",
