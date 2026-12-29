@@ -216,7 +216,41 @@ test('server rejects follow-up questions containing unredacted email addresses',
 
 
 
-async function invokeWithGemini(body) {
+
+test('document analysis removes unsupported quotes and invented numeric values before returning results', async () => {
+  const modelOutput = {
+    bottomLine: 'The refund policy sets a deadline.',
+    keyFindings: [
+      { title: 'Supported deadline', whatItMeans: 'Requests are due within 21 days.', sourceQuote: 'Requests must be submitted within 21 days after delivery.' },
+      { title: 'Unsupported promise', whatItMeans: 'A refund is guaranteed.', sourceQuote: 'Refunds are guaranteed within 5 days.' }
+    ],
+    importantNumbers: [
+      { label: 'Request deadline', value: '21 days', context: 'Time to submit a request.', sourceQuote: 'Requests must be submitted within 21 days after delivery.' },
+      { label: 'Refund processing', value: '5 business days', context: 'Time until payment.', sourceQuote: 'Approved refunds are issued to the original payment method within 5 to 10 business days.' }
+    ],
+    parties: [],
+    translations: [
+      { original: 'Requests must be submitted within 21 days after delivery.', simple: 'Send the request within 21 days of delivery.' },
+      { original: 'Refunds are guaranteed within 5 days.', simple: 'A refund is guaranteed quickly.' }
+    ]
+  };
+  const documentText = 'Refund Policy. Requests must be submitted within 21 days after delivery. Approved refunds are issued to the original payment method within 5 to 10 business days.';
+  const { response } = await invokeWithGemini({
+    documentAnalysis: true,
+    privacyShieldApproved: true,
+    language: 'English',
+    documentText
+  }, JSON.stringify(modelOutput));
+
+  assert.equal(response.statusCode, 200);
+  const returned = JSON.parse(response.body.candidates[0].content.parts[0].text);
+  assert.equal(returned.keyFindings.length, 1);
+  assert.equal(returned.importantNumbers.length, 1);
+  assert.equal(returned.importantNumbers[0].value, '21 days');
+  assert.equal(returned.translations.length, 1);
+});
+
+async function invokeWithGemini(body, geminiText = '{}') {
   const previousKey = process.env.GEMINI_API_KEY;
   const previousFetch = globalThis.fetch;
   let sentPayload = null;
@@ -227,7 +261,7 @@ async function invokeWithGemini(body) {
     return {
       ok: true,
       status: 200,
-      json: async () => ({ candidates: [{ content: { parts: [{ text: '{}' }] } }] })
+      json: async () => ({ candidates: [{ content: { parts: [{ text: geminiText }] } }] })
     };
   };
   try {
