@@ -23,15 +23,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      EASYENGLISH_API_URL: https://easyenglish-api.vercel.app/api/translate
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Check whether the benchmark credential is configured
-        if: env.GEMINI_API_KEY == ''
-        run: echo "::notice::Live benchmark skipped. Add GEMINI_API_KEY as a GitHub Actions repository secret, then run this workflow manually."
-      - name: Run 23-scenario live Gemini benchmark
-        if: env.GEMINI_API_KEY != ''
+      - name: Run 23-scenario live Gemini benchmark against production API
         run: node tests/run-live-model-benchmark.mjs
