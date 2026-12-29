@@ -197,6 +197,7 @@ Rules:
 - Completeness pass: review the entire document from beginning to end before finalizing. Capture every material obligation, right, restriction, fee, amount, date, deadline, duration, renewal or cancellation term, condition, exception, waiver, and stated consequence. Do not stop after the first few issues when more material terms appear later.
 - Preserve the exact trigger and qualification for each term, including words such as unless, only if, except, provided that, before, and after. Pair a rule with its exception so the explanation does not turn a conditional term into an absolute one.
 - When several amounts appear, label each one precisely (for example, billed amount, adjustment, balance, fee, deductible, or total). Never substitute one amount for another or infer a total that the source does not state.
+- For every importantNumbers.value, copy the complete value exactly as it appears in the source, including ranges and units. Never shorten a range (for example, if the source says “5 to 10 business days”, do not return “5 business days”). Its sourceQuote must contain that complete value verbatim; otherwise omit the item.
 - For tables and lists, retain the relationship between each label and its value. Do not confuse subtotals, adjustments, credits, and totals. Treat every labeled row as a separate fact: explain each material charge, tax, credit, adjustment, subtotal, and total with its own exact label and value; do not mention only the grand total.
 - Coverage rule: do not consider a clause covered merely because its quotation appears somewhere. The plain-language findings must explain its practical meaning. For each material clause, include the operative rule and all qualifications in the same finding or in clearly linked findings. Explicitly explain exceptions, waiver conditions, appeal rights, non-effects (for example, what a decision does not change), repayment triggers, cure periods, and conditional outcomes. Preserve who must act, what triggers the term, the time window, and what happens if the condition is or is not met.
 - When the document distinguishes multiple amounts, explicitly name what each amount represents in importantNumbers.label and context (such as amount billed, adjustment, remaining balance, service charge, tax, and total due). Never collapse them into one amount.
@@ -599,7 +600,7 @@ ${documentText}`;
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           contents: [{ parts: [{ text: safePrompt }] }],
-          generationConfig: { responseMimeType: 'application/json', temperature: 0.4 }
+          generationConfig: { responseMimeType: 'application/json', temperature: 0.1 }
         }),
         signal: AbortSignal.timeout(25000)
       }
