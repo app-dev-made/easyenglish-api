@@ -120,7 +120,7 @@ async function enforceSharedRateLimit(req, res) {
 
 
 function normalizeSourceText(value) {
-  return String(value ?? '').normalize('NFKC').replace(/\\s+/g, ' ').trim().toLowerCase();
+  return String(value ?? '').normalize('NFKC').replace(/\s+/g, ' ').trim().toLowerCase();
 }
 
 function hasExactSourceQuote(source, quote) {
