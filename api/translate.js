@@ -118,6 +118,58 @@ async function enforceSharedRateLimit(req, res) {
   }
 }
 
+
+function normalizeSourceText(value) {
+  return String(value ?? '').normalize('NFKC').replace(/\\s+/g, ' ').trim().toLowerCase();
+}
+
+function hasExactSourceQuote(source, quote) {
+  const normalizedQuote = normalizeSourceText(quote);
+  return Boolean(normalizedQuote) && normalizeSourceText(source).includes(normalizedQuote);
+}
+
+function keepOnlySourceSupportedAnalysis(data, documentText) {
+  const parts = data?.candidates?.[0]?.content?.parts;
+  if (!Array.isArray(parts)) return data;
+  const textPart = parts.find(part => typeof part?.text === 'string');
+  if (!textPart) return data;
+
+  let analysis;
+  try {
+    analysis = JSON.parse(textPart.text);
+  } catch {
+    return data;
+  }
+  if (!analysis || typeof analysis !== 'object' || Array.isArray(analysis)) return data;
+
+  for (const field of ['keyFindings', 'importantNumbers', 'parties']) {
+    if (!Array.isArray(analysis[field])) continue;
+    analysis[field] = analysis[field].filter(item =>
+      item && typeof item === 'object' &&
+      typeof item.sourceQuote === 'string' &&
+      hasExactSourceQuote(documentText, item.sourceQuote)
+    );
+  }
+
+  if (Array.isArray(analysis.importantNumbers)) {
+    analysis.importantNumbers = analysis.importantNumbers.filter(item =>
+      typeof item.value === 'string' &&
+      hasExactSourceQuote(documentText, item.value) &&
+      hasExactSourceQuote(item.sourceQuote, item.value)
+    );
+  }
+
+  if (Array.isArray(analysis.translations)) {
+    analysis.translations = analysis.translations.filter(item =>
+      item && typeof item.original === 'string' &&
+      hasExactSourceQuote(documentText, item.original)
+    );
+  }
+
+  textPart.text = JSON.stringify(analysis);
+  return data;
+}
+
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
@@ -606,7 +658,10 @@ ${documentText}`;
       }
     );
     const data = await response.json();
-    return res.status(response.status).json(data);
+    const safeData = body.documentAnalysis === true
+      ? keepOnlySourceSupportedAnalysis(data, body.documentText)
+      : data;
+    return res.status(response.status).json(safeData);
   } catch (error) {
     if (error && (error.name === 'TimeoutError' || error.name === 'AbortError')) {
       return res.status(504).json({ error: 'The AI service took too long to respond. Please try again.' });
