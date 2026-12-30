@@ -217,6 +217,17 @@ test('server rejects follow-up questions containing unredacted email addresses',
 
 
 
+test('document analysis fails closed when Gemini returns malformed JSON', async () => {
+  const { response } = await invokeWithGemini({
+    documentAnalysis: true,
+    privacyShieldApproved: true,
+    language: 'English',
+    documentText: 'A fictional sample agreement with ordinary text and no personal identifiers.'
+  }, '{"headline":');
+  assert.equal(response.statusCode, 502);
+  assert.match(response.body.error, /unreadable document analysis/i);
+});
+
 test('document analysis removes unsupported quotes and invented numeric values before returning results', async () => {
   const modelOutput = {
     bottomLine: 'The refund policy sets a deadline.',
