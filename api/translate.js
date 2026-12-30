@@ -138,9 +138,9 @@ function keepOnlySourceSupportedAnalysis(data, documentText) {
   try {
     analysis = JSON.parse(textPart.text);
   } catch {
-    return data;
+    return null;
   }
-  if (!analysis || typeof analysis !== 'object' || Array.isArray(analysis)) return data;
+  if (!analysis || typeof analysis !== 'object' || Array.isArray(analysis)) return null;
 
   for (const field of ['keyFindings', 'importantNumbers', 'parties']) {
     if (!Array.isArray(analysis[field])) continue;
@@ -658,10 +658,14 @@ ${documentText}`;
       }
     );
     const data = await response.json();
-    const safeData = body.documentAnalysis === true
-      ? keepOnlySourceSupportedAnalysis(data, body.documentText)
-      : data;
-    return res.status(response.status).json(safeData);
+    if (body.documentAnalysis === true && response.ok) {
+      const safeData = keepOnlySourceSupportedAnalysis(data, body.documentText);
+      if (!safeData) {
+        return res.status(502).json({ error: 'The AI service returned an unreadable document analysis. Please try again.' });
+      }
+      return res.status(response.status).json(safeData);
+    }
+    return res.status(response.status).json(data);
   } catch (error) {
     if (error && (error.name === 'TimeoutError' || error.name === 'AbortError')) {
       return res.status(504).json({ error: 'The AI service took too long to respond. Please try again.' });
