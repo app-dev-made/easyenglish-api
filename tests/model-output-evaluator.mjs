@@ -74,9 +74,16 @@ export function scoreDocumentOutput(fixture, output) {
     }
   }
 
-  const missingExpectedQuotes = fixture.expectedQuotes.filter(expected =>
-    !evidenceItems.some(item => normalizeEvidence(item.quote).includes(normalizeEvidence(expected)))
-  );
+  const missingExpectedQuotes = fixture.expectedQuotes.filter(expected => {
+    const normalizedExpected = normalizeEvidence(expected);
+    if (evidenceItems.some(item => normalizeEvidence(item.quote).includes(normalizedExpected))) return false;
+    // Multi-row/table blocks are covered when every source row is independently quoted.
+    const rows = String(expected).split(/\r?\n/).map(row => normalizeEvidence(row)).filter(Boolean);
+    if (rows.length > 1) {
+      return !rows.every(row => evidenceItems.some(item => normalizeEvidence(item.quote).includes(row)));
+    }
+    return true;
+  });
   for (const quote of missingExpectedQuotes) {
     issues.push('Expected material source passage was not cited: ' + quote);
   }
