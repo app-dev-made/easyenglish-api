@@ -9,6 +9,7 @@ on:
       - "api/translate.js"
       - "tests/fixtures/document-benchmark.json"
       - "tests/run-live-model-benchmark.mjs"
+      - "tests/model-output-evaluator.mjs"
       - ".github/workflows/live-gemini-benchmark.yml"
 
 permissions:
