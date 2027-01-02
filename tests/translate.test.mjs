@@ -239,6 +239,25 @@ test('document analysis fails closed when Gemini returns no candidate text', asy
   assert.match(response.body.error, /unreadable document analysis/i);
 });
 
+test('document analysis fails closed when Gemini returns an empty or incomplete schema', async () => {
+  const body = {
+    documentAnalysis: true,
+    privacyShieldApproved: true,
+    language: 'English',
+    documentText: 'A fictional sample agreement with ordinary text and no personal identifiers.'
+  };
+  for (const modelOutput of [
+    {},
+    { bottomLine: 'A summary without findings.' },
+    { bottomLine: 'A summary.', keyFindings: 'not an array' },
+    { bottomLine: 'A summary.', keyFindings: [{ title: 'Unsupported', sourceQuote: 'This sentence is not in the document.' }] }
+  ]) {
+    const { response } = await invokeWithGemini(body, JSON.stringify(modelOutput));
+    assert.equal(response.statusCode, 502, JSON.stringify(modelOutput));
+    assert.match(response.body.error, /unreadable document analysis/i);
+  }
+});
+
 test('document analysis removes unsupported quotes and invented numeric values before returning results', async () => {
   const modelOutput = {
     bottomLine: 'The refund policy sets a deadline.',
@@ -272,7 +291,7 @@ test('document analysis removes unsupported quotes and invented numeric values b
   assert.equal(returned.translations.length, 1);
 });
 
-async function invokeWithGemini(body, geminiText = '{}', responseData = null) {
+async function invokeWithGemini(body, geminiText = null, responseData = null) {
   const previousKey = process.env.GEMINI_API_KEY;
   const previousFetch = globalThis.fetch;
   let sentPayload = null;
@@ -283,7 +302,7 @@ async function invokeWithGemini(body, geminiText = '{}', responseData = null) {
     return {
       ok: true,
       status: 200,
-      json: async () => responseData || ({ candidates: [{ content: { parts: [{ text: geminiText }] } }] })
+      json: async () => responseData || ({ candidates: [{ content: { parts: [{ text: geminiText ?? JSON.stringify({ bottomLine: 'A sample document summary.', keyFindings: [{ title: 'Document terms', whatItMeans: 'Review the stated terms.', sourceQuote: body.documentText || '' }], importantNumbers: [], parties: [], translations: [] }) }] } }] })
     };
   };
   try {
