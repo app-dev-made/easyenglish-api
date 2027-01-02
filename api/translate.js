@@ -141,15 +141,21 @@ function keepOnlySourceSupportedAnalysis(data, documentText) {
     return null;
   }
   if (!analysis || typeof analysis !== 'object' || Array.isArray(analysis)) return null;
+  if (typeof analysis.bottomLine !== 'string' || !analysis.bottomLine.trim()) return null;
+  if (!Array.isArray(analysis.keyFindings) || analysis.keyFindings.length === 0) return null;
+  for (const field of ['importantNumbers', 'parties', 'translations']) {
+    if (analysis[field] !== undefined && !Array.isArray(analysis[field])) return null;
+  }
 
   for (const field of ['keyFindings', 'importantNumbers', 'parties']) {
     if (!Array.isArray(analysis[field])) continue;
     analysis[field] = analysis[field].filter(item =>
-      item && typeof item === 'object' &&
+      item && typeof item === 'object' && !Array.isArray(item) &&
       typeof item.sourceQuote === 'string' &&
       hasExactSourceQuote(documentText, item.sourceQuote)
     );
   }
+  if (analysis.keyFindings.length === 0) return null;
 
   if (Array.isArray(analysis.importantNumbers)) {
     analysis.importantNumbers = analysis.importantNumbers.filter(item =>
