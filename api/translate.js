@@ -130,9 +130,9 @@ function hasExactSourceQuote(source, quote) {
 
 function keepOnlySourceSupportedAnalysis(data, documentText) {
   const parts = data?.candidates?.[0]?.content?.parts;
-  if (!Array.isArray(parts)) return data;
-  const textPart = parts.find(part => typeof part?.text === 'string');
-  if (!textPart) return data;
+  if (!Array.isArray(parts)) return null;
+  const textPart = parts.find(part => typeof part?.text === 'string' && part.text.trim());
+  if (!textPart) return null;
 
   let analysis;
   try {
