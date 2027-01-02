@@ -228,6 +228,17 @@ test('document analysis fails closed when Gemini returns malformed JSON', async 
   assert.match(response.body.error, /unreadable document analysis/i);
 });
 
+test('document analysis fails closed when Gemini returns no candidate text', async () => {
+  const { response } = await invokeWithGemini({
+    documentAnalysis: true,
+    privacyShieldApproved: true,
+    language: 'English',
+    documentText: 'A fictional sample agreement with ordinary text and no personal identifiers.'
+  }, '{}', { candidates: [] });
+  assert.equal(response.statusCode, 502);
+  assert.match(response.body.error, /unreadable document analysis/i);
+});
+
 test('document analysis removes unsupported quotes and invented numeric values before returning results', async () => {
   const modelOutput = {
     bottomLine: 'The refund policy sets a deadline.',
@@ -261,7 +272,7 @@ test('document analysis removes unsupported quotes and invented numeric values b
   assert.equal(returned.translations.length, 1);
 });
 
-async function invokeWithGemini(body, geminiText = '{}') {
+async function invokeWithGemini(body, geminiText = '{}', responseData = null) {
   const previousKey = process.env.GEMINI_API_KEY;
   const previousFetch = globalThis.fetch;
   let sentPayload = null;
@@ -272,7 +283,7 @@ async function invokeWithGemini(body, geminiText = '{}') {
     return {
       ok: true,
       status: 200,
-      json: async () => ({ candidates: [{ content: { parts: [{ text: geminiText }] } }] })
+      json: async () => responseData || ({ candidates: [{ content: { parts: [{ text: geminiText }] } }] })
     };
   };
   try {
