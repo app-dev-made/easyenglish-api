@@ -1,16 +1,9 @@
 name: Live Gemini document benchmark
 
 on:
+  # Deliberately manual: each run sends 23 requests through the production
+  # Gemini credential and may consume quota or incur usage charges.
   workflow_dispatch:
-  push:
-    branches:
-      - main
-    paths:
-      - "api/translate.js"
-      - "tests/fixtures/document-benchmark.json"
-      - "tests/run-live-model-benchmark.mjs"
-      - "tests/model-output-evaluator.mjs"
-      - ".github/workflows/live-gemini-benchmark.yml"
 
 permissions:
   contents: read
